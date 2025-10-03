@@ -23,60 +23,58 @@ using json = nlohmann::json;
 // In mem_utils.cpp
 
 uintptr_t MemManager::ResolveAddress(const std::string& name) {
-	// 1. First, find the start of the chain. This must be a static base.
-	std::string currentName = name;
-	const PointerInfo* finalPointerInfo = nullptr;
-
-	// This loop builds the full path from your target back to the static base.
-	std::vector<const PointerInfo*> chain;
-	while (m_pointers.count(currentName)) {
-		const auto& info = m_pointers.at(currentName);
-		chain.insert(chain.begin(), &info); // Prepend to reverse the order
-		currentName = info.base;
+	// Find the definition for the name we want to resolve
+	if (!m_pointers.count(name)) {
+		std::cerr << "Definition for '" << name << "' not found in addresses config." << std::endl;
+		return 0;
 	}
 
-	// After the loop, currentName should hold the name of the static base (e.g., "WorldChrMan")
-	if (!m_staticBases.count(currentName)) {
+	const auto& final_pointer_info = m_pointers.at(name);
+
+	// Build the full chain of base names until we hit a static base
+	std::vector<std::string> base_chain;
+	std::string current_base = final_pointer_info.base;
+	while (m_pointers.count(current_base)) {
+		base_chain.insert(base_chain.begin(), current_base);
+		current_base = m_pointers.at(current_base).base;
+	}
+
+	// Now, `current_base` should be a static base (e.g., "WorldChrMan")
+	if (!m_staticBases.count(current_base)) {
 		std::cerr << "Pointer chain for '" << name << "' does not start from a known static base." << std::endl;
 		return 0;
 	}
 
-	// 2. Get the initial address from the static RVA.
-	uintptr_t rva = m_staticBases.at(currentName);
-	uintptr_t currentAddress = Read<uintptr_t>(m_moduleBase + rva);
+	// Start traversal from the static base RVA
+	uintptr_t current_address = Read<uintptr_t>(m_moduleBase + m_staticBases.at(current_base));
+	if (current_address == 0) return 0;
 
-	if (currentAddress == 0) {
-		std::cerr << "Static base '" << currentName << "' is a null pointer." << std::endl;
-		return 0;
-	}
-
-	// 3. Walk the chain of pointers forward.
-	for (const auto* info : chain) {
-		// For each link in the chain, walk through its offsets.
-		for (size_t i = 0; i < info->offsets.size(); ++i) {
-			uintptr_t offset = info->offsets[i];
-
-			// This is the key logic:
-			// Is this the VERY LAST offset of the VERY LAST item in our chain?
-			bool isFinalAddressCalculation = (info->name == name) && (i == info->offsets.size() - 1);
-
-			if (isFinalAddressCalculation) {
-				// If it's the final step, just add the offset to get the address of the value.
-				currentAddress += offset;
-			} else {
-				// Otherwise, this is an intermediate pointer. Add the offset and read the address it points to.
-				currentAddress = Read<uintptr_t>(currentAddress + offset);
-			}
-
-			// If any step in the chain results in a null pointer, the game state is likely not what we expect.
-			if (currentAddress == 0) {
-				std::cerr << "Pointer chain broke at '" << info->name << "' with offset 0x" << std::hex << offset << std::dec << std::endl;
-				return 0;
-			}
+	// Walk the intermediate chains (e.g., LocalPlayer, PlayerStatsComponent)
+	for (const auto& base_name : base_chain) {
+		const auto& info = m_pointers.at(base_name);
+		for (const auto& offset : info.offsets) {
+			current_address = Read<uintptr_t>(current_address + offset);
+			if (current_address == 0) return 0;
 		}
 	}
 
-	return currentAddress;
+	// **The Final Step**: Process the offsets for the actual value we want
+	// All offsets *except the last one* are pointers to be read.
+	for (size_t i = 0; i < final_pointer_info.offsets.size(); ++i) {
+		uintptr_t offset = final_pointer_info.offsets[i];
+
+		// If this is the last offset, we just ADD it to get the final address.
+		if (i == final_pointer_info.offsets.size() - 1) {
+			current_address += offset;
+		} else {
+			// Otherwise, dereference it.
+			current_address = Read<uintptr_t>(current_address + offset);
+		}
+
+		if (current_address == 0) return 0;
+	}
+
+	return current_address;
 }
 
 uintptr_t MemManager::pToAddr(uintptr_t base, const std::vector<uint32_t>& offsets) {
