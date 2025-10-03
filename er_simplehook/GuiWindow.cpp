@@ -1,6 +1,7 @@
 #include "ERGame.hpp"
 #include "GameData.hpp"
 #include "GuiWindow.h"
+#include "logger.h"
 #include "mem_utils.hpp"
 
 GuiWindow::GuiWindow() {
@@ -58,7 +59,7 @@ void GuiWindow::Initialize() {
 	MemManager::Get().Attach(this->hProcess);
 	ER::g_Menu = std::make_unique<ER::Menu>();
 	g_eldenGame = std::make_unique<ER::ERGame>();
-
+	g_eldenGame->Init();
 }
 
 void GuiWindow::Update() {
@@ -93,7 +94,7 @@ void GuiWindow::Update() {
 
 	ImGui::Checkbox("show player tab", &showPlayerTab);
 	ImGui::Checkbox("show entity tab", &showEntityTab);
-
+	//LOG_INFO("show player tab log: %b", &showPlayerTab);
 
 	if (ImGui::BeginTabBar("##tabs", ImGuiTabBarFlags_None)) {
 

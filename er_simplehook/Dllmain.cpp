@@ -1,8 +1,10 @@
 ﻿#include "GuiWindow.h"
+#include "logger.h"
 #include "MinHook/include/MinHook.h"
 #include <d3d12.h>
 #include <dxgi.h>
 #include <dxgi1_4.h>
+#include <iostream>
 
 typedef struct TagFrameContext {
 	ID3D12CommandAllocator* d3d12CommandAllocator;
@@ -79,9 +81,9 @@ void ReleaseHook() {
 LRESULT WINAPI HK_WndProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam) {
 	switch (uMsg) {
 		case WM_KEYDOWN:
-			if (wParam == VK_DELETE)
+			if (wParam == VK_DELETE) {
 				g_GuiWindow->showMenu = !g_GuiWindow->showMenu;
-			else if (wParam == VK_F9)
+			} else if (wParam == VK_F9)
 				ReleaseHook();
 			break;
 
@@ -95,6 +97,25 @@ LRESULT WINAPI HK_WndProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam) {
 
 	return ::CallWindowProc(Original_WndProc, hWnd, uMsg, wParam, lParam);
 }
+
+void CreateDebugConsole() {
+	if (AllocConsole()) {
+
+		FILE* p_cout;
+		freopen_s(&p_cout, "CONOUT$", "w", stdout);
+
+		FILE* p_cin;
+		freopen_s(&p_cin, "CONIN$", "r", stdin);
+
+		FILE* p_cerr;
+		freopen_s(&p_cerr, "CONOUT$", "w", stderr);
+
+		SetConsoleTitle("er hook debug console");
+		system("cls");
+		std::cout << "console initialised\n";
+	}
+}
+
 
 inline void InitImGui() {
 	ImGui::CreateContext();
@@ -172,6 +193,7 @@ HRESULT WINAPI HK_Present(IDXGISwapChain3* pSwapChain, UINT SyncInterval, UINT F
 				rtvHandle.ptr += rtvDescriptorSize;
 			}
 
+			CreateDebugConsole();
 			InitImGui();
 			imGuiInitialized = true;
 		}
@@ -189,9 +211,14 @@ HRESULT WINAPI HK_Present(IDXGISwapChain3* pSwapChain, UINT SyncInterval, UINT F
 	ImGui::NewFrame();
 
 	if (g_GuiWindow->showMenu) {
-		//ImGui::ShowDemoWindow();
-		g_GuiWindow->Update();
+		try {
+			g_GuiWindow->Update();
+		} catch (const std::exception& e) {
+			//LOG_ERROR("critical exception occured during guiwindow update: {}", e.what());
 
+			std::cout << "\nAn error occurred. Press Enter to close console..." << std::endl;
+			std::cin.get();
+		}
 
 	}
 

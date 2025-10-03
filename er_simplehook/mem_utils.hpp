@@ -1,6 +1,10 @@
 #pragma once
+
+#include "json.hpp"
 #include "utils.hpp"
+#include <map>
 #include <memory>
+#include <set>
 #include <string>
 #include <vector>
 #include <windows.h>
@@ -8,6 +12,12 @@
 extern void Nop(BYTE* dst, unsigned int size);
 extern void Patch(BYTE* dst, BYTE* src, unsigned int size);
 
+struct PointerInfo {
+	std::string name; // e.g. "PlayerHP"
+	std::string base;
+	std::vector<intptr_t> offsets;
+	std::string type;
+};
 
 class MemManager {
 public:
@@ -22,8 +32,14 @@ public:
 	}
 
 	//static bool Initialise();
+	//uintptr_t ResolvePointerChain(uintptr_t baseAddr, const std::vector <uintptr_t>& offsets);
+	uintptr_t ResolveAddress(const std::string& name);
+	uintptr_t ResolvePointerChain(const std::string& name, std::set<std::string>& visited);
 
-	uintptr_t ResolvePointerChain(uintptr_t baseAddr, const std::vector <uintptr_t>& offsets);
+	void CacheClear() { m_addrCache.clear(); }
+
+
+	bool Load(const std::string& filename);
 
 	template<typename T>
 	T Read(uintptr_t address) {
@@ -50,4 +66,9 @@ private:
 	static MemManager instance;
 	HANDLE m_processHandle = NULL;
 	uintptr_t m_moduleBase = 0;
-}; //namspace MemManager
+
+	std::map<std::string, uintptr_t> m_addrCache;
+	std::map<std::string, uintptr_t> m_staticBases;
+	std::map<std::string, PointerInfo> m_pointers;
+
+}; //MemManager

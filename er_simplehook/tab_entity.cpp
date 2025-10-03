@@ -1,8 +1,6 @@
 #include "GuiWindow.h"
 #include "tab_entity.h"
 
-
-
 using namespace Tabs;
 
 void Entity::Reset() {
