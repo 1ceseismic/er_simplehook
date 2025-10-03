@@ -6,13 +6,6 @@
 #include <cstdint>
 #include <iostream>
 
-namespace Offsets
-{
-	uintptr_t WorldChrMan_RVA = 0x3D65F88;
-	uintptr_t GameDataMan_RVA = 0x3D5DF38;
-	// rest from yaml/json
-}
-
 
 namespace ER
 {
@@ -30,11 +23,36 @@ namespace ER
 		g_GameData.pPlayerHP = mem.ResolveAddress("PlayerHP");
 		g_GameData.pPlayerMaxHP = mem.ResolveAddress("PlayerMaxHP");
 
+		//g_GameData.pXGlobal = mem.ResolveAddress("xGlobal");
+		//g_GameData.pYGlobal = mem.ResolveAddress("yGlobal");
+		//g_GameData.pZGlobal = mem.ResolveAddress("zGlobal");
+
+		g_GameData.playerPTR = (mem.Read<uintptr_t>(base + g_GameVars.offsets.ptr_PLAYER_DATA));
+		if (g_GameData.playerPTR == NULL) {
+			printf("[!] WorldCharMan::Update - FAILED; {playerPTR}\n\n");
+			return;
+		}
+		//	CRASH PROTECTION TEST
+		if ((pObject*)(mem.Read<uintptr_t>(g_GameData.playerPTR) + 0) == NULL) {
+			return;
+		}
+
+		g_GameData.pEntityObjectBase = (pObject*)(mem.Read<uintptr_t>(g_GameData.playerPTR) + 0);
+		if ((pChrData*)mem.Read<uintptr_t>(g_GameData.pEntityObjectBase->EntObjectPTR + 0x0) == NULL) {
+			printf("[!]pEntityObjectBase}\n\n");
+			return;
+		}
+
+		g_GameData.pCharData = *(pChrData*)mem.Read<uintptr_t>(g_GameData.pEntityObjectBase->EntObjectPTR + 0x0);
+		g_GameData.pCharFall = (pChrFall*)mem.Read<uintptr_t>(g_GameData.pEntityObjectBase->EntObjectPTR + 0x28);
+		g_GameData.pCharPhysics = (pChrPhysics*)mem.Read<uintptr_t>(g_GameData.pEntityObjectBase->EntObjectPTR + 0x68);
 
 	}
 
 	void ERGame::Update() {
 		g_GameData.currentHP = mem.Read<uint32_t>(g_GameData.pPlayerHP);
 		g_GameData.maxHP = mem.Read<uint32_t>(g_GameData.pPlayerMaxHP);
+
+
 	}
 }

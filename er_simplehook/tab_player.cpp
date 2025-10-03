@@ -23,14 +23,11 @@ void Player::Draw() {
 	ImGui::Text("current hp: %u", g_GameData.currentHP);
 	ImGui::Text("max hp: %u", g_GameData.maxHP);
 
-	//ImGui::Text("Pos X: %d", g_GameData.pPlayerPosition->x);
-	//ImGui::Text("Pos Y: %d", g_GameData.pPlayerPosition->y);
-	//ImGui::Text("Pos Z: %d", g_GameData.pPlayerPosition->z);
+	ImGui::Text("max hp via pChrData: %u", g_GameData.pCharData.Health);
 
-	//if (!g_GameData.pPlayerStats) {
-	//	ImGui::Text("player stats pointer is null");
-	//	return;
-	//}
+	/*ImGui::Text("Pos X: %d", g_GameData.pCharPhysics->Position.x);
+	ImGui::Text("Pos Y: %d", g_GameData.pCharPhysics->Position.y);
+	ImGui::Text("Pos Z: %d", g_GameData.pCharPhysics->Position.z);*/
 
 
 }

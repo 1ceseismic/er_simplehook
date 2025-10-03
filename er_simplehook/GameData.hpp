@@ -2,7 +2,6 @@
 #include "mem_utils.hpp"
 
 
-#pragma pack(push, 1)
 struct Vector3 {
 	float x, y, z;
 };
@@ -13,8 +12,62 @@ struct PlayerStats {
 	int maxHP;
 
 };
-#pragma pack(pop)
 
+struct Offsets {
+	//	QWORDS
+	int ptr_DEBUG_FLAGS = 0x3C4FB40;
+	int ptr_NBOTT_W2S = 0x3C482C8;
+	int ptr_PLAYER_DATA = 0x3A18D80;
+	int ptr_W2S_FUNCTION = 0x0753CE0;
+
+	int ptr_FMV_SKIP = 0x0A9970E;
+
+	int ptr_SET_FPS = 0x0DFA6C2;
+	int ptr_UNLOCK_FPS = 0x1958797;
+
+	int ptr_PAUSE_GAME = 0x0A868F6;
+};
+
+
+//	PLAYER
+struct pObject {
+	char pad_0000[8];	//0x0000
+	int LOCALID;	//0x0008
+	char pad_000C[84];	//0x000C
+	int PARAMID;	//0x0060
+	char pad_0064[8];	//0x0064
+	char ALLIANCE;	//0x006C
+	char pad_006D[7];	//0x006D
+	unsigned __int16 GLOBALID;	//0x0074
+	char pad_0076[282];	//0x0076
+	unsigned __int64 EntObjectPTR;	//0x0190
+};	//Size: 0x0198
+
+struct pChrData {
+	char pad_0000[312];	//0x0000
+	int Health;	//0x0138
+	int MaxHealth;	//0x013C
+	int BaseMaxHealth;	//0x0140
+	int unk;	//0x0144
+	int Mana;	//0x0148
+	int MaxMan;	//0x014C
+	int BaseMaxMana;	//0x0150
+	int Stamina;	//0x0154
+	int MaxStamina;	//0x0158
+	int BaseMaxStamina;	//0x015C
+};	//Size: 0x0160
+
+struct pChrPhysics {
+	char pad_0000[84];	//0x0000
+	float Azimuth;	//0x0054
+	char pad_0058[24];	//0x0058
+	Vector3 Position;	//0x0070
+};	//Size: 0x007C
+
+struct pChrFall {
+	char pad_0000[6404];	//0x0000
+	bool DrawSkeleton;	//0x1904
+};	//Size: 0x1905
 
 struct GamePointers {
 	uintptr_t pWorldChrMan = 0;
@@ -25,13 +78,29 @@ struct GamePointers {
 	uintptr_t pPlayerMaxHP = 0;
 	uintptr_t pPlayerSP = 0;
 	uintptr_t pPlayerMaxSP = 0;
-	uintptr_t pCoordinates = 0;
-	uintptr_t pAnimation = 0;
 
+	uintptr_t pXGlobal = 0;
+	uintptr_t pYGlobal = 0;
+	uintptr_t pZGlobal = 0;
+
+	uintptr_t pAnimation = 0;
 	uint32_t currentHP = 0;
 	uint32_t maxHP = 0;
-	PlayerStats* pPlayerStats = nullptr;
-	Vector3* pPlayerPosition = nullptr;
+
+	uintptr_t playerPTR{};
+	pObject* pEntityObjectBase{};
+	pChrPhysics* pCharPhysics{};
+	PlayerStats* pPlayerStats{};
+	Vector3* curPosition{};
+	pChrData pCharData{};
+	pChrFall* pCharFall{};
+};
+
+
+class GameVariables {
+public:
+	Offsets offsets;
 };
 
 inline GamePointers g_GameData;
+inline GameVariables g_GameVars;
