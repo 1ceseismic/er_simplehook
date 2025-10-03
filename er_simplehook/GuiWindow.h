@@ -3,6 +3,7 @@
 #include "Imgui/imgui_impl_dx12.h"
 #include "Imgui/imgui_impl_win32.h"
 #include "ImGui/imgui_internal.h"
+#include "tab_entity.h"
 #include "tab_player.h"
 #include <memory>
 #include <string>
@@ -31,6 +32,7 @@ public:
 	bool showMenu;
 	bool showPlayerTab = true;
 	bool showEntityTab = true;
+
 
 	GuiWindow();
 	~GuiWindow();

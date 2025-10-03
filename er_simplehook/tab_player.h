@@ -1,14 +1,14 @@
 #pragma once
 
-#include "globals.hpp"
 #include "GuiWindow.h"
+#include "utils.hpp"
 
-namespace ER::Tabs
+namespace Tabs
 {
 	class Player {
 	public:
 		void static Reset();
 		void static Draw();
-
 	};
 }
+

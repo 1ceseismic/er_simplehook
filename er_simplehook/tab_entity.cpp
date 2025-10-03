@@ -3,7 +3,7 @@
 
 
 
-using namespace ER::Tabs;
+using namespace Tabs;
 
 void Entity::Reset() {
 
@@ -13,8 +13,7 @@ void Entity::Reset() {
 void Entity::Draw() {
 
 	ImGuiWindow* window = GImGui->CurrentWindow;
-	ImGui::Text("[ENTITY]", TRUE, ImColor(0, 255, 255, 200));
-	ImGui::Spacing();
+	ImGui::Text("Entity shit");
 	ImGui::Separator();
-
+	ImGui::Spacing();
 }

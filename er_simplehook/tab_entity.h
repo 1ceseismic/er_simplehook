@@ -1,8 +1,7 @@
 #pragma once
-#include "globals.hpp"
 #include "GuiWindow.h"
 
-namespace ER::Tabs
+namespace Tabs
 {
 	class Entity {
 	public:

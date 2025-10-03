@@ -27,6 +27,7 @@ HMODULE                     g_hInstance;
 HANDLE                      g_hEndEvent;
 ULONG_PTR* g_lpVTable;
 GuiWindow* g_GuiWindow;
+
 FrameContext* g_pFrameContext;
 ID3D12Device* g_pDX12Device;
 ID3D12DescriptorHeap* g_pDX12DescHeapBackBuffers;
@@ -90,7 +91,7 @@ LRESULT WINAPI HK_WndProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam) {
 	}
 
 	if (g_GuiWindow->showMenu && ImGui_ImplWin32_WndProcHandler(hWnd, uMsg, wParam, lParam))
-		return true;
+		return 0;
 
 	return ::CallWindowProc(Original_WndProc, hWnd, uMsg, wParam, lParam);
 }
@@ -233,6 +234,7 @@ HRESULT WINAPI HK_ExecuteCommandLists(ID3D12CommandQueue* pCommandQueue, UINT Nu
 DWORD WINAPI ThreadEntry(LPVOID lpParameter) {
 	g_hInstance = (HMODULE)lpParameter;
 	g_hEndEvent = ::CreateEvent(NULL, FALSE, FALSE, NULL);
+
 	g_GuiWindow = new GuiWindow();
 	g_GuiWindow->Initialize();
 

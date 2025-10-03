@@ -1,7 +1,7 @@
-#include "globals.hpp"
+#include "ERGame.hpp"
+#include "GameData.hpp"
 #include "GuiWindow.h"
-#include "tab_entity.h"
-#include "tab_player.h"
+#include "mem_utils.hpp"
 
 GuiWindow::GuiWindow() {
 	this->hWnd = nullptr;
@@ -55,15 +55,14 @@ void GuiWindow::Initialize() {
 	this->hModule = ::GetModuleHandle(MODULE_NAME);
 	this->lpModuleAddress = (LPBYTE)this->hModule;
 
+	MemManager::Get().Attach(this->hProcess);
 	ER::g_Menu = std::make_unique<ER::Menu>();
-	//g_GameDataMan = std::make_unique<GameDataMan>();
-	//g_WorldCharMan = std::make_unique<WorldCharMan>();
-
+	g_eldenGame = std::make_unique<ER::ERGame>();
 
 }
 
 void GuiWindow::Update() {
-	// Set window flags to disable title bar, resizing, scrollbars, mouse wheel scrolling, and saved settings
+
 	const ImGuiWindowFlags windowflags =
 		ImGuiWindowFlags_NoTitleBar |
 		ImGuiWindowFlags_NoResize |
@@ -78,6 +77,7 @@ void GuiWindow::Update() {
 	ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(0, 0));
 	if (ImGui::CloseButton(CLOSE_BUTTON_ID, ImVec2(windowPosition.x + WINDOW_WIDTH - FONT_SIZE, windowPosition.y)))
 		ImGui::PopStyleVar();
+	ImGui::PopStyleVar();
 
 	const std::string hotKey = std::string("Press DELETE to toggle menu");
 	ImVec2 textSize = ImGui::CalcTextSize(hotKey.c_str());
@@ -89,24 +89,27 @@ void GuiWindow::Update() {
 	ImGui::Text(windowTitle.c_str());
 
 
+	g_eldenGame->Update();
+
 	ImGui::Checkbox("show player tab", &showPlayerTab);
 	ImGui::Checkbox("show entity tab", &showEntityTab);
 
 
-	ImGui::End();
 	if (ImGui::BeginTabBar("##tabs", ImGuiTabBarFlags_None)) {
 
 		if (showPlayerTab && ImGui::BeginTabItem("PLAYER")) {
-			ER::Tabs::Player::Draw();
+			Tabs::Player::Draw();
 			ImGui::EndTabItem();
 
 		}
 		if (showEntityTab && ImGui::BeginTabItem("ENTITIES")) {
-			ER::Tabs::Entity::Draw();
+			Tabs::Entity::Draw();
 			ImGui::EndTabItem();
 
 		}
 
 		ImGui::EndTabBar();
 	}
+	ImGui::End();
+
 }
