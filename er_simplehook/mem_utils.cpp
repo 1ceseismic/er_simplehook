@@ -19,49 +19,73 @@ extern "C" IMAGE_DOS_HEADER __ImageBase;
 
 using json = nlohmann::json;
 
-uintptr_t MemManager::ResolvePointerChain(const std::string& name, std::set<std::string>& visited) {
-	if (m_addrCache.count(name)) {
-		return m_addrCache.at(name);
-	}
 
-	if (visited.count(name)) {
-		std::cerr << "Error: Circular dependencys detected involving: " << name << std::endl;
-		return 0;
-	}
-	visited.insert(name);
-
-	uintptr_t baseAddress = 0;
-
-	if (m_staticBases.count(name)) {
-		baseAddress = m_moduleBase + m_staticBases.at(name);
-	} else if (m_pointers.count(name)) {
-		const auto& info = m_pointers.at(name);
-
-		uintptr_t parentAddress = ResolvePointerChain(info.base, visited);
-		if (parentAddress == 0) return 0;
-
-		// Now, follow the pointer chain from the resolved parent address
-		auto& mem = MemManager::Get();
-		uintptr_t currentAddress = parentAddress;
-
-		for (size_t i = 0; i < info.offsets.size() - 1; ++i) {
-			currentAddress = mem.Read<uintptr_t>(currentAddress + info.offsets[i]);
-			if (currentAddress == 0) return 0;
-		}
-		baseAddress = currentAddress + info.offsets.back();
-
-	} else {
-		std::cerr << "Error: Address name not found in definitions: " << name << std::endl;
-		return 0;
-	}
-
-	m_addrCache[name] = baseAddress; //cache res
-	return baseAddress;
-}
+// In mem_utils.cpp
 
 uintptr_t MemManager::ResolveAddress(const std::string& name) {
-	std::set<std::string> visited;
-	return ResolvePointerChain(name, visited);
+	// 1. First, find the start of the chain. This must be a static base.
+	std::string currentName = name;
+	const PointerInfo* finalPointerInfo = nullptr;
+
+	// This loop builds the full path from your target back to the static base.
+	std::vector<const PointerInfo*> chain;
+	while (m_pointers.count(currentName)) {
+		const auto& info = m_pointers.at(currentName);
+		chain.insert(chain.begin(), &info); // Prepend to reverse the order
+		currentName = info.base;
+	}
+
+	// After the loop, currentName should hold the name of the static base (e.g., "WorldChrMan")
+	if (!m_staticBases.count(currentName)) {
+		std::cerr << "Pointer chain for '" << name << "' does not start from a known static base." << std::endl;
+		return 0;
+	}
+
+	// 2. Get the initial address from the static RVA.
+	uintptr_t rva = m_staticBases.at(currentName);
+	uintptr_t currentAddress = Read<uintptr_t>(m_moduleBase + rva);
+
+	if (currentAddress == 0) {
+		std::cerr << "Static base '" << currentName << "' is a null pointer." << std::endl;
+		return 0;
+	}
+
+	// 3. Walk the chain of pointers forward.
+	for (const auto* info : chain) {
+		// For each link in the chain, walk through its offsets.
+		for (size_t i = 0; i < info->offsets.size(); ++i) {
+			uintptr_t offset = info->offsets[i];
+
+			// This is the key logic:
+			// Is this the VERY LAST offset of the VERY LAST item in our chain?
+			bool isFinalAddressCalculation = (info->name == name) && (i == info->offsets.size() - 1);
+
+			if (isFinalAddressCalculation) {
+				// If it's the final step, just add the offset to get the address of the value.
+				currentAddress += offset;
+			} else {
+				// Otherwise, this is an intermediate pointer. Add the offset and read the address it points to.
+				currentAddress = Read<uintptr_t>(currentAddress + offset);
+			}
+
+			// If any step in the chain results in a null pointer, the game state is likely not what we expect.
+			if (currentAddress == 0) {
+				std::cerr << "Pointer chain broke at '" << info->name << "' with offset 0x" << std::hex << offset << std::dec << std::endl;
+				return 0;
+			}
+		}
+	}
+
+	return currentAddress;
+}
+
+uintptr_t MemManager::pToAddr(uintptr_t base, const std::vector<uint32_t>& offsets) {
+	uintptr_t addr = base;
+	for (size_t i = 0; i < offsets.size(); ++i) {
+		addr = Read<uintptr_t>(addr + offsets[i]);  // safe read wrapper
+		if (!addr) break;
+	}
+	return addr;
 }
 
 

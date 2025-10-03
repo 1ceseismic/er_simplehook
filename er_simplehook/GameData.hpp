@@ -28,6 +28,8 @@ struct GamePointers {
 	uintptr_t pCoordinates = 0;
 	uintptr_t pAnimation = 0;
 
+	uint32_t currentHP = 0;
+	uint32_t maxHP = 0;
 	PlayerStats* pPlayerStats = nullptr;
 	Vector3* pPlayerPosition = nullptr;
 };

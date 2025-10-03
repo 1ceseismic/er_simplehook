@@ -1,4 +1,5 @@
 #pragma once
+#include "mem_utils.hpp"
 #include <memory>
 namespace ER
 {
@@ -9,6 +10,8 @@ namespace ER
 	};
 
 } //namespace ER
+
+static MemManager& mem = MemManager::Get();
 
 inline std::unique_ptr<ER::ERGame> g_eldenGame;
 

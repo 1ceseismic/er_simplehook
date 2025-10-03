@@ -56,7 +56,7 @@ void GuiWindow::Initialize() {
 	this->hModule = ::GetModuleHandle(MODULE_NAME);
 	this->lpModuleAddress = (LPBYTE)this->hModule;
 
-	MemManager::Get().Attach(this->hProcess);
+	MemManager::Get().Attach(hModule);
 	ER::g_Menu = std::make_unique<ER::Menu>();
 	g_eldenGame = std::make_unique<ER::ERGame>();
 	g_eldenGame->Init();
