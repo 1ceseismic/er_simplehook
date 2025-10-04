@@ -23,7 +23,7 @@ void Player::Draw() {
 	ImGui::Text("current hp: %u", g_GameData.currentHP);
 	ImGui::Text("max hp: %u", g_GameData.maxHP);
 
-	ImGui::Text("max hp via pChrData: %u", g_GameData.pCharData.Health);
+	//ImGui::Text("max hp via pChrData: %u", g_GameData.pCharData->Health);
 
 	/*ImGui::Text("Pos X: %d", g_GameData.pCharPhysics->Position.x);
 	ImGui::Text("Pos Y: %d", g_GameData.pCharPhysics->Position.y);

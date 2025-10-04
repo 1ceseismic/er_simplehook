@@ -21,6 +21,9 @@ using json = nlohmann::json;
 
 
 // In mem_utils.cpp
+uintptr_t MemManager::ResolveStaticBase(const std::string& sb_name) {
+	return Read<uintptr_t>(m_moduleBase + m_staticBases.at(sb_name));
+}
 
 uintptr_t MemManager::ResolveAddress(const std::string& name) {
 	// Find the definition for the name we want to resolve

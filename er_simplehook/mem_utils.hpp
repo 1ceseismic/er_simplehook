@@ -20,6 +20,25 @@ struct PointerInfo {
 	std::string type;
 };
 
+
+template<typename T> inline
+T Read(uintptr_t address) {
+	__try {
+		return *(T*)(address);
+	} __except (EXCEPTION_EXECUTE_HANDLER) {
+		return T{};
+	}
+}
+
+template<typename T> inline
+void Write(uintptr_t address, T value) {
+	__try {
+		*(T*)(address) = value;
+		return;
+	} __except (EXCEPTION_EXECUTE_HANDLER) {
+	}
+}
+
 class MemManager {
 public:
 
@@ -33,36 +52,16 @@ public:
 		std::cout << "Base attached: 0x" << std::hex << m_moduleBase << "\n";
 	}
 
-	//static bool Initialise();
-	//uintptr_t ResolvePointerChain(uintptr_t baseAddr, const std::vector <uintptr_t>& offsets);
-	uint64_t ResolveAddress(const std::string& name);
+	uintptr_t ResolveStaticBase(const std::string& sb);
+	uintptr_t ResolveAddress(const std::string& name);
 	uintptr_t pToAddr(uintptr_t base, const std::vector<uint32_t>& offsets);
 
 	void CacheClear() { m_addrCache.clear(); }
 	bool Load(const std::string& filename);
 
-	template<typename T> inline
-		T Read(uintptr_t address) {
-		__try {
-			return *(T*)(address);
-		} __except (EXCEPTION_EXECUTE_HANDLER) {
-			return T{};
-		}
-	}
-
-	template<typename T> inline
-		void Write(uintptr_t address, T value) {
-		__try {
-			*(T*)(address) = value;
-			return;
-		} __except (EXCEPTION_EXECUTE_HANDLER) {
-		}
-	}
-
-	uint64_t GetModuleBaseAddress() {
+	uintptr_t GetModuleBaseAddress() {
 		return m_moduleBase;
 	}
-
 
 private:
 	MemManager() = default;
@@ -70,7 +69,7 @@ private:
 
 	static MemManager instance;
 	HMODULE m_processHandle = NULL;
-	uint64_t m_moduleBase = 0;
+	uintptr_t m_moduleBase = 0;
 
 	std::map<std::string, uintptr_t> m_addrCache;
 	std::map<std::string, uintptr_t> m_staticBases;
