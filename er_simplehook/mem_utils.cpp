@@ -20,13 +20,11 @@ extern "C" IMAGE_DOS_HEADER __ImageBase;
 using json = nlohmann::json;
 
 
-// In mem_utils.cpp
 uintptr_t MemManager::ResolveStaticBase(const std::string& sb_name) {
 	return Read<uintptr_t>(m_moduleBase + m_staticBases.at(sb_name));
 }
 
 uintptr_t MemManager::ResolveAddress(const std::string& name) {
-	// Find the definition for the name we want to resolve
 	if (!m_pointers.count(name)) {
 		std::cerr << "Definition for '" << name << "' not found in addresses config." << std::endl;
 		return 0;
@@ -42,7 +40,7 @@ uintptr_t MemManager::ResolveAddress(const std::string& name) {
 		current_base = m_pointers.at(current_base).base;
 	}
 
-	// Now, `current_base` should be a static base (e.g., "WorldChrMan")
+	//current_base should be a static base e.g WorldChrMan
 	if (!m_staticBases.count(current_base)) {
 		std::cerr << "Pointer chain for '" << name << "' does not start from a known static base." << std::endl;
 		return 0;
@@ -61,16 +59,14 @@ uintptr_t MemManager::ResolveAddress(const std::string& name) {
 		}
 	}
 
-	// **The Final Step**: Process the offsets for the actual value we want
-	// All offsets *except the last one* are pointers to be read.
 	for (size_t i = 0; i < final_pointer_info.offsets.size(); ++i) {
 		uintptr_t offset = final_pointer_info.offsets[i];
 
-		// If this is the last offset, we just ADD it to get the final address.
+		// last offset; we just add it to get the final address
 		if (i == final_pointer_info.offsets.size() - 1) {
 			current_address += offset;
 		} else {
-			// Otherwise, dereference it.
+			//othrwise, dereference it
 			current_address = Read<uintptr_t>(current_address + offset);
 		}
 
