@@ -94,7 +94,6 @@ void GuiWindow::Update() {
 
 	ImGui::Checkbox("show player tab", &showPlayerTab);
 	ImGui::Checkbox("show entity tab", &showEntityTab);
-	//LOG_INFO("show player tab log: %b", &showPlayerTab);
 
 	if (ImGui::BeginTabBar("##tabs", ImGuiTabBarFlags_None)) {
 

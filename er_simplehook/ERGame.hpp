@@ -7,6 +7,7 @@ namespace ER
 	public:
 		void Init();
 		void Update();
+		void UpdateGPlayerPos();
 	};
 
 } //namespace ER

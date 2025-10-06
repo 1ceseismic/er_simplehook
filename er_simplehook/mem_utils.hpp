@@ -2,6 +2,7 @@
 
 #include "json.hpp"
 #include "utils.hpp"
+#include <cmath>
 #include <iostream>
 #include <map>
 #include <memory>

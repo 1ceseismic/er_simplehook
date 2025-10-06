@@ -190,6 +190,9 @@
     <ClCompile Include="tab_player.cpp" />
     <ClCompile Include="utils.hpp" />
   </ItemGroup>
+  <ItemGroup>
+    <None Include="..\x64\Debug\addresses.json" />
+  </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">
   </ImportGroup>

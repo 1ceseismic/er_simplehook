@@ -20,8 +20,11 @@ void Player::Draw() {
 	ImGui::Separator();
 	ImGui::Spacing();
 
-	ImGui::Text("current hp: %u", g_GameData.currentHP);
-	ImGui::Text("max hp: %u", g_GameData.maxHP);
+	ImGui::Text("current hp: %u", g_GameVars.currentHP);
+	ImGui::Text("max hp: %u", g_GameVars.maxHP);
+	ImGui::Text("player x %f: ", g_GameVars.playerX);
+	ImGui::Text("player y: %f", g_GameVars.playerY);
+	ImGui::Text("player z: %f", g_GameVars.playerZ);
 
 	//ImGui::Text("max hp via pChrData: %u", g_GameData.pCharData->Health);
 

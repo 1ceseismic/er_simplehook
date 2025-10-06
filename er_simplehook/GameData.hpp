@@ -119,6 +119,8 @@ struct GamePointers {
 	uintptr_t pWorldChrMan = 0;
 	uintptr_t pGameDataMan = 0;
 	uintptr_t pLocalPlayer = 0;
+	uintptr_t pNetManImp = 0;
+	uintptr_t pPlayerTransform = 0;
 
 	uintptr_t pPlayerHP = 0;
 	uintptr_t pPlayerMaxHP = 0;
@@ -130,8 +132,7 @@ struct GamePointers {
 	uintptr_t pZGlobal = 0;
 
 	uintptr_t pAnimation = 0;
-	uint32_t currentHP = 0;
-	uint32_t maxHP = 0;
+
 
 	uintptr_t playerPTR{};
 	pObject* pEntityObjectBase{};
@@ -150,11 +151,18 @@ struct GamePointers {
 };
 
 
-class GameVariables {
-public:
+struct GameVariables {
 	Offsets offsets;
-	uintptr_t m_ModuleBase;
+	uintptr_t m_ModuleBase = 0;
+
+	uint32_t currentHP = 0;
+	uint32_t maxHP = 0;
+	Vector3 playerPos{};
+	float_t playerX = 0;
+	float_t playerY = 0;
+	float_t playerZ = 0;
+
 };
 
-inline GamePointers g_GameData;
+inline GamePointers g_GamePtrs;
 inline GameVariables g_GameVars;
