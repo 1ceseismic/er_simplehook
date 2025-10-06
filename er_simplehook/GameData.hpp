@@ -1,9 +1,15 @@
 #pragma once
 #include "mem_utils.hpp"
-
+#include <sstream>
 
 struct Vector3 {
 	float x, y, z;
+
+	std::string toString() const {
+		std::stringstream ss;
+		ss << x << " " << y << " " << z;
+		return ss.str();
+	}
 };
 
 struct PlayerStats {
@@ -127,13 +133,16 @@ struct GamePointers {
 	uintptr_t pPlayerSP = 0;
 	uintptr_t pPlayerMaxSP = 0;
 
-
 	uintptr_t pXGlobal = 0;
 	uintptr_t pYGlobal = 0;
 	uintptr_t pZGlobal = 0;
+	uintptr_t pXLocal = 0;
+	uintptr_t pYLocal = 0;
+	uintptr_t pZLocal = 0;
+
 
 	uintptr_t pAnimation = 0;
-	uintptr_t pPlayerGrav = 0;
+	uintptr_t pPlayerGravDisable = 0;
 
 	uintptr_t playerPTR{};
 	pObject* pEntityObjectBase{};
@@ -156,14 +165,13 @@ struct GameVariables {
 	Offsets offsets;
 	uintptr_t m_ModuleBase = 0;
 
-	bool plyrGravEnable = true;
+	bool plyrGravDisable = false;
 	uint32_t currentHP = 0;
 	uint32_t maxHP = 0;
-	Vector3 playerPos{};
-	float_t playerX = 0;
-	float_t playerY = 0;
-	float_t playerZ = 0;
+	Vector3 playerGPos{};
+	Vector3 playerLPos{};
 
+	std::vector<Vector3> saved_tps{};
 };
 
 inline GamePointers g_GamePtrs;

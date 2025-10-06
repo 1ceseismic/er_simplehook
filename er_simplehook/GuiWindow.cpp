@@ -107,6 +107,10 @@ void GuiWindow::Update() {
 			ImGui::EndTabItem();
 
 		}
+		if (ImGui::BeginTabItem("locations")) {
+			Tabs::Player::DrawTP();
+			ImGui::EndTabItem();
+		}
 
 		ImGui::EndTabBar();
 	}

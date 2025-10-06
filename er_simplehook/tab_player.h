@@ -9,6 +9,7 @@ namespace Tabs
 	public:
 		void static Reset();
 		void static Draw();
+		void static DrawTP();
 	};
 }
 

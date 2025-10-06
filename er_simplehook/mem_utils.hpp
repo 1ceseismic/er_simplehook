@@ -15,7 +15,7 @@ extern void Nop(BYTE* dst, unsigned int size);
 extern void Patch(BYTE* dst, BYTE* src, unsigned int size);
 
 struct PointerInfo {
-	std::string name; // e.g. "PlayerHP"
+	std::string name; // e.g. 'PlayerHP'
 	std::string base;
 	std::vector<uint32_t> offsets;
 	std::string type;

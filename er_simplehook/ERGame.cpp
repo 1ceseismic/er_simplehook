@@ -3,9 +3,11 @@
 #include "json.hpp"
 #include "logger.h"
 #include "mem_utils.hpp"
+#include <chrono>
 #include <cmath>
 #include <cstdint>
 #include <iostream>
+#include <thread>
 
 namespace ER
 {
@@ -33,10 +35,16 @@ namespace ER
 
 		g_GamePtrs.pPlayerHP = mem.ResolveAddress("PlayerHP");
 		g_GamePtrs.pPlayerMaxHP = mem.ResolveAddress("PlayerMaxHP");
+
 		g_GamePtrs.pXGlobal = mem.ResolveAddress("xGlobal");
 		g_GamePtrs.pYGlobal = mem.ResolveAddress("yGlobal");
 		g_GamePtrs.pZGlobal = mem.ResolveAddress("zGlobal");
-		g_GamePtrs.pPlayerGrav = mem.ResolveAddress("PlayerGravity");
+
+		g_GamePtrs.pXLocal = mem.ResolveAddress("xPlayer");
+		g_GamePtrs.pYLocal = mem.ResolveAddress("yPlayer");
+		g_GamePtrs.pZLocal = mem.ResolveAddress("zPlayer");
+
+		g_GamePtrs.pPlayerGravDisable = mem.ResolveAddress("PlayerGravity");
 
 		std::cout << "WorldChrMan is at: 0x" << std::hex << g_GamePtrs.pWorldChrMan << std::endl;
 		std::cout << "LocalPlayer is at: 0x" << std::hex << g_GamePtrs.pLocalPlayer << std::endl;
@@ -54,12 +62,12 @@ namespace ER
 		UpdateGPlayerPos();
 		g_GamePtrs.pPlayerHP = mem.ResolveAddress("PlayerHP");
 		g_GamePtrs.pPlayerMaxHP = mem.ResolveAddress("PlayerMaxHP");
-		g_GamePtrs.pPlayerGrav = mem.ResolveAddress("PlayerGravity");
+		g_GamePtrs.pPlayerGravDisable = mem.ResolveAddress("PlayerGravity");
 
 
 		g_GameVars.currentHP = Read<uint32_t>(g_GamePtrs.pPlayerHP);
 		g_GameVars.maxHP = Read<uint32_t>(g_GamePtrs.pPlayerMaxHP);
-		g_GameVars.plyrGravEnable = Read<bool>(g_GamePtrs.pPlayerGrav);
+		g_GameVars.plyrGravDisable = Read<bool>(g_GamePtrs.pPlayerGravDisable);
 	}
 
 	void ERGame::UpdateGPlayerPos() {
@@ -67,24 +75,46 @@ namespace ER
 		g_GamePtrs.pXGlobal = mem.ResolveAddress("xGlobal");
 		g_GamePtrs.pYGlobal = mem.ResolveAddress("yGlobal");
 		g_GamePtrs.pZGlobal = mem.ResolveAddress("zGlobal");
+		g_GamePtrs.pXLocal = mem.ResolveAddress("xPlayer");
+		g_GamePtrs.pYLocal = mem.ResolveAddress("yPlayer");
+		g_GamePtrs.pZLocal = mem.ResolveAddress("zPlayer");
 
 		float x = Read<float_t>(g_GamePtrs.pXGlobal);
 		float y = Read<float_t>(g_GamePtrs.pYGlobal);
 		float z = Read<float_t>(g_GamePtrs.pZGlobal);
 
-		g_GameVars.playerPos = { x,y,z };
-		//g_GameVars.playerX = x;
-		//g_GameVars.playerY = y;
-		//g_GameVars.playerZ = z;
+		float xl = Read<float_t>(g_GamePtrs.pXLocal);
+		float yl = Read<float_t>(g_GamePtrs.pYLocal);
+		float zl = Read<float_t>(g_GamePtrs.pZLocal);
+
+		g_GameVars.playerGPos = { x,y,z };
+		g_GameVars.playerLPos = { xl,yl,zl };
 	}
 
 	void ERGame::TPTO(Vector3 newPos) {
 		printf("TPTO called with newpos= %f, %f, %f \n", newPos.x, newPos.y, newPos.z);
-		Write(g_GamePtrs.pXGlobal, newPos.x);
-		Write(g_GamePtrs.pYGlobal, newPos.y);
-		Write(g_GamePtrs.pZGlobal, newPos.z);
+		printf("cur global coords: %f, %f, %f \n", g_GameVars.playerGPos.x, g_GameVars.playerGPos.y, g_GameVars.playerGPos.z);
+		printf("cur local coords: %f, %f, %f \n", g_GameVars.playerLPos.x, g_GameVars.playerLPos.y, g_GameVars.playerLPos.z);
 
-		g_GameVars.playerPos = newPos;
+		float new_x = newPos.x - (g_GameVars.playerGPos.x - g_GameVars.playerLPos.x);
+		float new_y = (newPos.y - (g_GameVars.playerGPos.y + g_GameVars.playerLPos.y)) * -1;
+		float new_z = newPos.z - (g_GameVars.playerGPos.z - g_GameVars.playerLPos.z);
+
+		printf("Calculated newpos= %f, %f, %f \n", new_x, new_y, new_z);
+
+
+		std::cout << "disabling grav & writing coords during safe tp...\n";
+		Write(g_GamePtrs.pPlayerGravDisable, 1);
+		std::this_thread::sleep_for(std::chrono::microseconds(5));
+
+		Write(g_GamePtrs.pXLocal, new_x);
+		Write(g_GamePtrs.pYLocal, new_y);
+		Write(g_GamePtrs.pZLocal, new_z);
+
+		std::this_thread::sleep_for(std::chrono::milliseconds(1500));
+		Write(g_GamePtrs.pPlayerGravDisable, 0);
+		std::cout << "re-enabling grav\n";
+
 	}
 
 	void ERGame::toggleFlag(uintptr_t& flagptr) {
