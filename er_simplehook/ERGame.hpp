@@ -1,6 +1,7 @@
 #pragma once
 #include "GameData.hpp"
 #include "mem_utils.hpp"
+#include "utils.hpp"
 #include <memory>
 
 namespace ER
@@ -12,6 +13,7 @@ namespace ER
 		void UpdateGPlayerPos();
 		void TPTO(Vector3 newPos);
 		void toggleFlag(uintptr_t& flagname);
+		int tp_wait_time_ms = 1500;
 	};
 
 } //namespace ER

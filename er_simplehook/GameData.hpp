@@ -22,6 +22,7 @@ struct PlayerStats {
 struct Offsets {
 	//	QWORDS
 	int ptr_DEBUG_FLAGS = 0x3C4FB40;
+	int ptr_CHR_DEBUG_FLAGS = 0x3D661A0;
 	int ptr_NBOTT_W2S = 0x3C482C8;
 	int ptr_PLAYER_DATA = 0x3A18D80;
 	int ptr_W2S_FUNCTION = 0x0753CE0;
@@ -32,6 +33,7 @@ struct Offsets {
 	int ptr_UNLOCK_FPS = 0x1958797;
 
 	int ptr_PAUSE_GAME = 0x0A868F6;
+	int ptr_UNLIM_CONSUME = ptr_CHR_DEBUG_FLAGS + 3;
 };
 
 
@@ -121,6 +123,11 @@ struct ChrFall {
 	bool DrawSkeleton;	//0x1904
 };	//Size: 0x1905
 
+struct ChrDbgFlags { //will manually scan/implement later
+
+};
+
+
 struct GamePointers {
 	uintptr_t pWorldChrMan = 0;
 	uintptr_t pGameDataMan = 0;
@@ -143,6 +150,7 @@ struct GamePointers {
 
 	uintptr_t pAnimation = 0;
 	uintptr_t pPlayerGravDisable = 0;
+	uintptr_t pUnlimConsumables = 0;
 
 	uintptr_t playerPTR{};
 	pObject* pEntityObjectBase{};
@@ -151,6 +159,7 @@ struct GamePointers {
 	Vector3* curPosition{};
 	pChrData* pCharData{};
 	pChrFall* pCharFall{};
+	//uintptr_t pChrDbgFlags;
 
 
 	EntObject* EntityObjectBase[1000];
@@ -158,6 +167,7 @@ struct GamePointers {
 	ChrTimeAct* CharTimeAct[1000];			// {};		//	*(uintptr_t*)CharData->CharTimeActModulePtr;
 	ChrPhysics* CharPhysics[1000];			// {};		//	*(uintptr_t*)EntityObjectBase->EntObjectPTR + 0x68;
 	ChrFall* CharFall[1000];
+
 };
 
 
@@ -166,10 +176,12 @@ struct GameVariables {
 	uintptr_t m_ModuleBase = 0;
 
 	bool plyrGravDisable = false;
+	bool unlimConsumables = false;
 	uint32_t currentHP = 0;
 	uint32_t maxHP = 0;
 	Vector3 playerGPos{};
 	Vector3 playerLPos{};
+
 
 	std::vector<Vector3> saved_tps{};
 };

@@ -7,6 +7,9 @@
 #include <memory>
 
 using namespace Tabs;
+Offsets& ofs = g_GameVars.offsets;
+GamePointers& ptrs = g_GamePtrs;
+GameVariables& gv = g_GameVars;
 
 void Player::Reset() {
 
@@ -24,22 +27,30 @@ void Player::Draw() {
 	if (ImGui::CollapsingHeader("flags")) {
 		ImGui::Text("Disable gravity?: ");
 		ImGui::SameLine();
-		if (ImGui::Checkbox("##Gravity_Disable", &g_GameVars.plyrGravDisable)) {
-			g_eldenGame->toggleFlag(g_GamePtrs.pPlayerGravDisable);
+		if (ImGui::Checkbox("##Gravity_Disable", &gv.plyrGravDisable)) {
+			g_eldenGame->toggleFlag(ptrs.pPlayerGravDisable);
 		}
+
+		ImGui::Text("Unlimited consumables");
+		ImGui::SameLine();
+		if (ImGui::Checkbox("##Unlim_Consumables", &gv.unlimConsumables)) {
+
+			g_eldenGame->toggleFlag(ptrs.pUnlimConsumables);
+		}
+
 
 		ImGui::Separator();
 		ImGui::Spacing();
 	}
 
 
-	ImGui::Text("current hp: %u", g_GameVars.currentHP);
-	ImGui::Text("max hp: %u", g_GameVars.maxHP);
+	ImGui::Text("current hp: %u", gv.currentHP);
+	ImGui::Text("max hp: %u", gv.maxHP);
 	ImGui::Separator();
 
-	ImGui::Text("player x %f: ", g_GameVars.playerGPos.x);
-	ImGui::Text("player y: %f", g_GameVars.playerGPos.y);
-	ImGui::Text("player z: %f", g_GameVars.playerGPos.z);
+	ImGui::Text("player x %f: ", gv.playerGPos.x);
+	ImGui::Text("player y: %f", gv.playerGPos.y);
+	ImGui::Text("player z: %f", gv.playerGPos.z);
 
 
 
@@ -50,30 +61,16 @@ void Player::DrawTP() {
 	float newY = 0;
 	float newZ = 0;
 
-	//ImGui::Text("PosX:    ");
-	//ImGui::SameLine();
-	//ImGui::InputFloat("##PosX", &newX, 1.0f, 10.0f);
-
-	//ImGui::Text("PosY:    ");
-	//ImGui::SameLine();
-	//ImGui::InputFloat("##PosY", &newY, 1.0f, 10.0f);
-
-	//ImGui::Text("PosZ:    ");
-	//ImGui::SameLine();
-	//ImGui::InputFloat("##PosZ", &newZ, 1.0f, 10.0f);
-
-	//if (ImGui::Button("teleport to new coords")) {
-	//	g_eldenGame->TPTO(Vector3{ newX, newY, newZ });
-	//}
+	ImGui::SliderInt(std::string("TP wait time *ms*").c_str(), &g_eldenGame->tp_wait_time_ms, 10, 30000);
 
 	if (ImGui::Button("save current tp pos")) {
-		g_GameVars.saved_tps.push_back(g_GameVars.playerGPos);
-		printf("saved current pos (x: %f, y: %f, z: %f) to saved_tps \n", g_GameVars.playerGPos.x, g_GameVars.playerGPos.y, g_GameVars.playerGPos.z);
+		gv.saved_tps.push_back(gv.playerGPos);
+		printf("saved current pos (x: %f, y: %f, z: %f) to saved_tps \n", gv.playerGPos.x, gv.playerGPos.y, gv.playerGPos.z);
 	}
 
 	if (ImGui::CollapsingHeader("tp to saved positions")) {
 
-		for (Vector3& pos : g_GameVars.saved_tps) {
+		for (Vector3& pos : gv.saved_tps) {
 
 			if (ImGui::Button(pos.toString().c_str())) {
 				g_eldenGame->TPTO(pos);

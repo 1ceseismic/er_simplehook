@@ -16,6 +16,8 @@ namespace ER
 
 		mem = MemManager::Get();
 		uintptr_t base = mem.GetModuleBaseAddress();
+		g_GameVars.m_ModuleBase = base;
+
 		std::cout << "ergame init module base: " << base << "\n";
 
 		if (!mem.Load("addresses.json")) {
@@ -31,10 +33,14 @@ namespace ER
 		g_GamePtrs.pLocalPlayer = mem.ResolveAddress("LocalPlayer");
 		g_GamePtrs.pNetManImp = mem.ResolveStaticBase("NetManImp");
 		g_GamePtrs.pPlayerTransform = mem.ResolveAddress("PlayerTransformComponent");
-		g_GamePtrs.pCharData = (pChrData*)mem.ResolveAddress("PlayerStatsComponent");;
+		g_GamePtrs.pCharData = (pChrData*)mem.ResolveAddress("PlayerStatsComponent");
+		//g_GamePtrs.pChrDbgFlags = (bool)Read<std::byte>(base + g_GameVars.offsets.ptr_CHR_DEBUG_FLAGS);
+
 
 		g_GamePtrs.pPlayerHP = mem.ResolveAddress("PlayerHP");
 		g_GamePtrs.pPlayerMaxHP = mem.ResolveAddress("PlayerMaxHP");
+		g_GamePtrs.pPlayerGravDisable = mem.ResolveAddress("PlayerGravity");
+		g_GamePtrs.pUnlimConsumables = (uintptr_t)(g_GameVars.m_ModuleBase + g_GameVars.offsets.ptr_UNLIM_CONSUME);
 
 		g_GamePtrs.pXGlobal = mem.ResolveAddress("xGlobal");
 		g_GamePtrs.pYGlobal = mem.ResolveAddress("yGlobal");
@@ -44,16 +50,16 @@ namespace ER
 		g_GamePtrs.pYLocal = mem.ResolveAddress("yPlayer");
 		g_GamePtrs.pZLocal = mem.ResolveAddress("zPlayer");
 
-		g_GamePtrs.pPlayerGravDisable = mem.ResolveAddress("PlayerGravity");
 
 		std::cout << "WorldChrMan is at: 0x" << std::hex << g_GamePtrs.pWorldChrMan << std::endl;
 		std::cout << "LocalPlayer is at: 0x" << std::hex << g_GamePtrs.pLocalPlayer << std::endl;
+
 		std::cout << "PlayerStatsComponent is at: 0x" << std::hex << (uintptr_t)g_GamePtrs.pCharData << std::dec << std::endl;
 		std::cout << "pXGlobal is at: 0x" << std::hex << g_GamePtrs.pXGlobal << std::endl;
 		std::cout << "pYGlobal is at: 0x" << std::hex << g_GamePtrs.pYGlobal << std::endl;
 		std::cout << "pZGlobal is at: 0x" << std::hex << g_GamePtrs.pZGlobal << std::endl;
 
-		//simple sanity test
+		std::cout << "pUnlimConsumables is at: 0x" << std::hex << g_GamePtrs.pUnlimConsumables << std::endl;
 
 
 	}
@@ -63,21 +69,23 @@ namespace ER
 		g_GamePtrs.pPlayerHP = mem.ResolveAddress("PlayerHP");
 		g_GamePtrs.pPlayerMaxHP = mem.ResolveAddress("PlayerMaxHP");
 		g_GamePtrs.pPlayerGravDisable = mem.ResolveAddress("PlayerGravity");
-
+		g_GamePtrs.pUnlimConsumables = (uintptr_t)(g_GameVars.m_ModuleBase + g_GameVars.offsets.ptr_UNLIM_CONSUME);
 
 		g_GameVars.currentHP = Read<uint32_t>(g_GamePtrs.pPlayerHP);
 		g_GameVars.maxHP = Read<uint32_t>(g_GamePtrs.pPlayerMaxHP);
 		g_GameVars.plyrGravDisable = Read<bool>(g_GamePtrs.pPlayerGravDisable);
+		g_GameVars.unlimConsumables = (bool)Read<std::byte>(g_GamePtrs.pUnlimConsumables);
+
 	}
 
 	void ERGame::UpdateGPlayerPos() {
 
-		g_GamePtrs.pXGlobal = mem.ResolveAddress("xGlobal");
-		g_GamePtrs.pYGlobal = mem.ResolveAddress("yGlobal");
-		g_GamePtrs.pZGlobal = mem.ResolveAddress("zGlobal");
-		g_GamePtrs.pXLocal = mem.ResolveAddress("xPlayer");
-		g_GamePtrs.pYLocal = mem.ResolveAddress("yPlayer");
-		g_GamePtrs.pZLocal = mem.ResolveAddress("zPlayer");
+		//g_GamePtrs.pXGlobal = mem.ResolveAddress("xGlobal");
+		//g_GamePtrs.pYGlobal = mem.ResolveAddress("yGlobal");
+		//g_GamePtrs.pZGlobal = mem.ResolveAddress("zGlobal");
+		//g_GamePtrs.pXLocal = mem.ResolveAddress("xPlayer");
+		//g_GamePtrs.pYLocal = mem.ResolveAddress("yPlayer");
+		//g_GamePtrs.pZLocal = mem.ResolveAddress("zPlayer");
 
 		float x = Read<float_t>(g_GamePtrs.pXGlobal);
 		float y = Read<float_t>(g_GamePtrs.pYGlobal);
@@ -105,14 +113,17 @@ namespace ER
 
 		std::cout << "disabling grav & writing coords during safe tp...\n";
 		Write(g_GamePtrs.pPlayerGravDisable, 1);
-		std::this_thread::sleep_for(std::chrono::microseconds(5));
+		//std::this_thread::sleep_for(std::chrono::microseconds(5));
+		timer(50);
 
 		Write(g_GamePtrs.pXLocal, new_x);
 		Write(g_GamePtrs.pYLocal, new_y);
 		Write(g_GamePtrs.pZLocal, new_z);
 
-		std::this_thread::sleep_for(std::chrono::milliseconds(1500));
+		timer(tp_wait_time_ms);
+		//std::this_thread::sleep_for(std::chrono::milliseconds(tp_wait_time_ms));
 		Write(g_GamePtrs.pPlayerGravDisable, 0);
+
 		std::cout << "re-enabling grav\n";
 
 	}
@@ -124,11 +135,12 @@ namespace ER
 			return;
 		}
 
-		bool curFlagState = Read<bool>(flagptr);
-		std::cout << "cur flag val: " << curFlagState << "\n";
+		std::byte newFlagState = Read<bool>(flagptr) == 0 ? std::byte(1) : std::byte(0);
+		std::cout << "new flag val: " << (bool)newFlagState << "\n";
 
-		Write<bool>(flagptr, !curFlagState);
-		std::cout << "flag val *after write*: " << (bool)Read<bool>(flagptr) << "\n";
+		std::cout << "toggleflag passed flagptr: " << flagptr << "\n";
+		Write<std::byte>(flagptr, newFlagState);
+		std::cout << "read flag post-write: " << (bool)Read<std::byte>(flagptr) << "\n";
 
 	}
 }
