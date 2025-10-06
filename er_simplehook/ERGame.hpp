@@ -1,6 +1,8 @@
 #pragma once
+#include "GameData.hpp"
 #include "mem_utils.hpp"
 #include <memory>
+
 namespace ER
 {
 	class ERGame {
@@ -8,6 +10,8 @@ namespace ER
 		void Init();
 		void Update();
 		void UpdateGPlayerPos();
+		void TPTO(Vector3 newPos);
+		void toggleFlag(uintptr_t& flagname);
 	};
 
 } //namespace ER

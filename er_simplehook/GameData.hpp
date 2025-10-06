@@ -127,12 +127,13 @@ struct GamePointers {
 	uintptr_t pPlayerSP = 0;
 	uintptr_t pPlayerMaxSP = 0;
 
+
 	uintptr_t pXGlobal = 0;
 	uintptr_t pYGlobal = 0;
 	uintptr_t pZGlobal = 0;
 
 	uintptr_t pAnimation = 0;
-
+	uintptr_t pPlayerGrav = 0;
 
 	uintptr_t playerPTR{};
 	pObject* pEntityObjectBase{};
@@ -155,6 +156,7 @@ struct GameVariables {
 	Offsets offsets;
 	uintptr_t m_ModuleBase = 0;
 
+	bool plyrGravEnable = true;
 	uint32_t currentHP = 0;
 	uint32_t maxHP = 0;
 	Vector3 playerPos{};

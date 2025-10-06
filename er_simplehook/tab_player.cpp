@@ -1,3 +1,4 @@
+#include "ERGame.hpp"
 #include "GameData.hpp"
 #include "logger.h"
 #include "mem_utils.hpp"
@@ -20,18 +21,45 @@ void Player::Draw() {
 	ImGui::Separator();
 	ImGui::Spacing();
 
+	if (ImGui::CollapsingHeader("flags")) {
+		ImGui::Text("Disable gravity?: ");
+		ImGui::SameLine();
+		if (ImGui::Checkbox("##Gravity_Disable", &g_GameVars.plyrGravEnable)) {
+			g_eldenGame->toggleFlag(g_GamePtrs.pPlayerGrav);
+		}
+
+		ImGui::Separator();
+		ImGui::Spacing();
+	}
+
+
 	ImGui::Text("current hp: %u", g_GameVars.currentHP);
 	ImGui::Text("max hp: %u", g_GameVars.maxHP);
-	ImGui::Text("player x %f: ", g_GameVars.playerX);
-	ImGui::Text("player y: %f", g_GameVars.playerY);
-	ImGui::Text("player z: %f", g_GameVars.playerZ);
+	ImGui::Separator();
 
-	//ImGui::Text("max hp via pChrData: %u", g_GameData.pCharData->Health);
+	ImGui::Text("player x %f: ", g_GameVars.playerPos.x);
+	ImGui::Text("player y: %f", g_GameVars.playerPos.y);
+	ImGui::Text("player z: %f", g_GameVars.playerPos.z);
 
-	/*ImGui::Text("Pos X: %d", g_GameData.pCharPhysics->Position.x);
-	ImGui::Text("Pos Y: %d", g_GameData.pCharPhysics->Position.y);
-	ImGui::Text("Pos Z: %d", g_GameData.pCharPhysics->Position.z);*/
+	float newX = 0;
+	float newY = 0;
+	float newZ = 0;
 
+	ImGui::Text("PosX:    ");
+	ImGui::SameLine();
+	ImGui::InputFloat("##PosX", &newX, 1.0f, 10.0f);
+
+	ImGui::Text("PosY:    ");
+	ImGui::SameLine();
+	ImGui::InputFloat("##PosY", &newY, 1.0f, 10.0f);
+
+	ImGui::Text("PosZ:    ");
+	ImGui::SameLine();
+	ImGui::InputFloat("##PosZ", &newZ, 1.0f, 10.0f);
+
+	if (ImGui::Button("teleport to new coords")) {
+		g_eldenGame->TPTO(Vector3{ newX, newY, newZ });
+	}
 
 }
 
