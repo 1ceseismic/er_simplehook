@@ -11,38 +11,57 @@ Offsets& ofs = g_GameVars.offsets;
 GamePointers& ptrs = g_GamePtrs;
 GameVariables& gv = g_GameVars;
 
+struct FlagInfo {
+	const char* label;
+	bool* state_variable;
+	uintptr_t game_pointer;
+};
+
+std::vector<FlagInfo>& getFlags() {
+	static std::vector<FlagInfo> flags = {
+		{ "Invincibility", &gv.Invincible, ptrs.pNoDead },
+		{ "Unlimited Stamina", &gv.UnlimStamina, ptrs.pUnlimStamina },
+		{ "Unlimited FP", &gv.UnlimFP, ptrs.pUnlimFP },
+		{ "Disable Gravity", &gv.plyrGravDisable, ptrs.pPlayerGravDisable },
+		{ "Unlimited Consumables", &gv.unlimConsumables, ptrs.pUnlimConsumables },
+		{ "Invisible to AI", &gv.Invisibility, ptrs.pInvis },
+		{ "Force parry success", &gv.ForceParry, ptrs.pForceParry },
+		{ "Invincible Torrent", &gv.InvincibleHorse, ptrs.pNoDeadHorse }
+	};
+	return flags;
+}
+
+void CreateFlagCheckbox(const char* label, bool* v, uintptr_t& flagPtr) {
+	if (ImGui::Checkbox(label, v)) {
+		g_eldenGame->toggleFlag(flagPtr);
+	}
+}
+
+
 void Player::Reset() {
 
 }
 
 
 void Player::Draw() {
-	//LOG_INFO("drawing player tab");
-	//if (!g_GameData.pPlayerPosition) return;
-	ImGuiWindow* window = GImGui->CurrentWindow;
 	ImGui::Text("Character shit");
 	ImGui::Separator();
 	ImGui::Spacing();
 
-	if (ImGui::CollapsingHeader("flags")) {
-		ImGui::Text("Disable gravity?: ");
-		ImGui::SameLine();
-		if (ImGui::Checkbox("##Gravity_Disable", &gv.plyrGravDisable)) {
-			g_eldenGame->toggleFlag(ptrs.pPlayerGravDisable);
+	if (ImGui::CollapsingHeader("Flags")) {
+		int columns = 3;
+
+		if (ImGui::BeginTable("flags_grid", columns)) {
+
+			for (auto& flag : getFlags()) {
+				ImGui::TableNextColumn();
+				CreateFlagCheckbox(flag.label, flag.state_variable, flag.game_pointer);
+			}
+			ImGui::EndTable();
 		}
-
-		ImGui::Text("Unlimited consumables");
-		ImGui::SameLine();
-		if (ImGui::Checkbox("##Unlim_Consumables", &gv.unlimConsumables)) {
-
-			g_eldenGame->toggleFlag(ptrs.pUnlimConsumables);
-		}
-
-
 		ImGui::Separator();
 		ImGui::Spacing();
 	}
-
 
 	ImGui::Text("current hp: %u", gv.currentHP);
 	ImGui::Text("max hp: %u", gv.maxHP);
@@ -51,9 +70,6 @@ void Player::Draw() {
 	ImGui::Text("player x %f: ", gv.playerGPos.x);
 	ImGui::Text("player y: %f", gv.playerGPos.y);
 	ImGui::Text("player z: %f", gv.playerGPos.z);
-
-
-
 }
 
 void Player::DrawTP() {

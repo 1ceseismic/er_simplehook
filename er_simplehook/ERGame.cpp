@@ -34,13 +34,19 @@ namespace ER
 		g_GamePtrs.pNetManImp = mem.ResolveStaticBase("NetManImp");
 		g_GamePtrs.pPlayerTransform = mem.ResolveAddress("PlayerTransformComponent");
 		g_GamePtrs.pCharData = (pChrData*)mem.ResolveAddress("PlayerStatsComponent");
-		//g_GamePtrs.pChrDbgFlags = (bool)Read<std::byte>(base + g_GameVars.offsets.ptr_CHR_DEBUG_FLAGS);
 
 
 		g_GamePtrs.pPlayerHP = mem.ResolveAddress("PlayerHP");
 		g_GamePtrs.pPlayerMaxHP = mem.ResolveAddress("PlayerMaxHP");
 		g_GamePtrs.pPlayerGravDisable = mem.ResolveAddress("PlayerGravity");
 		g_GamePtrs.pUnlimConsumables = (uintptr_t)(g_GameVars.m_ModuleBase + g_GameVars.offsets.ptr_UNLIM_CONSUME);
+		g_GamePtrs.pNoDead = (uintptr_t)(g_GameVars.m_ModuleBase + g_GameVars.offsets.ptr_NO_DEAD);
+		g_GamePtrs.pNoDeadHorse = (uintptr_t)(g_GameVars.m_ModuleBase + g_GameVars.offsets.ptr_NO_DEAD_HORSE);
+		g_GamePtrs.pUnlimStamina = (uintptr_t)(g_GameVars.m_ModuleBase + g_GameVars.offsets.ptr_UNLIM_STAMINA);
+		g_GamePtrs.pUnlimFP = (uintptr_t)(g_GameVars.m_ModuleBase + g_GameVars.offsets.ptr_UNLIM_FP);
+		g_GamePtrs.pInvis = (uintptr_t)(g_GameVars.m_ModuleBase + g_GameVars.offsets.ptr_INVISIBLE);
+		g_GamePtrs.pForceParry = (uintptr_t)(g_GameVars.m_ModuleBase + g_GameVars.offsets.ptr_FORCE_PARRY);
+
 
 		g_GamePtrs.pXGlobal = mem.ResolveAddress("xGlobal");
 		g_GamePtrs.pYGlobal = mem.ResolveAddress("yGlobal");
@@ -75,6 +81,12 @@ namespace ER
 		g_GameVars.maxHP = Read<uint32_t>(g_GamePtrs.pPlayerMaxHP);
 		g_GameVars.plyrGravDisable = Read<bool>(g_GamePtrs.pPlayerGravDisable);
 		g_GameVars.unlimConsumables = (bool)Read<std::byte>(g_GamePtrs.pUnlimConsumables);
+		g_GameVars.Invincible = (bool)Read<std::byte>(g_GamePtrs.pNoDead);
+		g_GameVars.InvincibleHorse = (bool)Read<std::byte>(g_GamePtrs.pNoDeadHorse);
+		g_GameVars.UnlimStamina = (bool)Read<std::byte>(g_GamePtrs.pUnlimStamina);
+		g_GameVars.UnlimFP = (bool)Read<std::byte>(g_GamePtrs.pUnlimFP);
+		g_GameVars.Invisibility = (bool)Read<std::byte>(g_GamePtrs.pInvis);
+		g_GameVars.ForceParry = (bool)Read<std::byte>(g_GamePtrs.pForceParry);
 
 	}
 

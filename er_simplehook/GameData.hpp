@@ -20,7 +20,6 @@ struct PlayerStats {
 };
 
 struct Offsets {
-	//	QWORDS
 	int ptr_DEBUG_FLAGS = 0x3C4FB40;
 	int ptr_CHR_DEBUG_FLAGS = 0x3D661A0;
 	int ptr_NBOTT_W2S = 0x3C482C8;
@@ -31,9 +30,16 @@ struct Offsets {
 
 	int ptr_SET_FPS = 0x0DFA6C2;
 	int ptr_UNLOCK_FPS = 0x1958797;
-
 	int ptr_PAUSE_GAME = 0x0A868F6;
+
+	//chracter debug falgs
+	int ptr_NO_DEAD = ptr_CHR_DEBUG_FLAGS + 0;
+	int ptr_NO_DEAD_HORSE = ptr_CHR_DEBUG_FLAGS + 1;
 	int ptr_UNLIM_CONSUME = ptr_CHR_DEBUG_FLAGS + 3;
+	int ptr_UNLIM_STAMINA = ptr_CHR_DEBUG_FLAGS + 4;
+	int ptr_UNLIM_FP = ptr_CHR_DEBUG_FLAGS + 5;
+	int ptr_INVISIBLE = ptr_CHR_DEBUG_FLAGS + 8;
+	int ptr_FORCE_PARRY = ptr_CHR_DEBUG_FLAGS + 13;
 };
 
 
@@ -147,10 +153,20 @@ struct GamePointers {
 	uintptr_t pYLocal = 0;
 	uintptr_t pZLocal = 0;
 
-
 	uintptr_t pAnimation = 0;
+
+	//debug flag pointers 
+	// (should probably support them natively instead of replicating here)
+
 	uintptr_t pPlayerGravDisable = 0;
 	uintptr_t pUnlimConsumables = 0;
+	uintptr_t pNoDead = 0;
+	uintptr_t pNoDeadHorse = 0;
+	uintptr_t pUnlimStamina = 0;
+	uintptr_t pUnlimFP = 0;
+	uintptr_t pInvis = 0;
+	uintptr_t pForceParry = 0;
+
 
 	uintptr_t playerPTR{};
 	pObject* pEntityObjectBase{};
@@ -159,7 +175,7 @@ struct GamePointers {
 	Vector3* curPosition{};
 	pChrData* pCharData{};
 	pChrFall* pCharFall{};
-	//uintptr_t pChrDbgFlags;
+
 
 
 	EntObject* EntityObjectBase[1000];
@@ -177,6 +193,13 @@ struct GameVariables {
 
 	bool plyrGravDisable = false;
 	bool unlimConsumables = false;
+	bool Invincible = false;
+	bool InvincibleHorse = false;
+	bool UnlimStamina = false;
+	bool UnlimFP = false;
+	bool Invisibility = false;
+	bool ForceParry = false;
+
 	uint32_t currentHP = 0;
 	uint32_t maxHP = 0;
 	Vector3 playerGPos{};
