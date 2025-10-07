@@ -105,6 +105,9 @@
     <ClInclude Include="logger.h">
       <Filter>Header Files</Filter>
     </ClInclude>
+    <ClInclude Include="tab_misc.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="ImGui\imgui.cpp">
@@ -163,6 +166,9 @@
     </ClCompile>
     <ClCompile Include="ERGame.cpp">
       <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="tab_misc.cpp">
+      <Filter>Source Files\tabs</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>

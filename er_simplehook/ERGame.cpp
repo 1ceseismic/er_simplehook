@@ -67,7 +67,6 @@ namespace ER
 
 		std::cout << "pUnlimConsumables is at: 0x" << std::hex << g_GamePtrs.pUnlimConsumables << std::endl;
 
-
 	}
 
 	void ERGame::Update() {
@@ -87,7 +86,7 @@ namespace ER
 		g_GameVars.UnlimFP = (bool)Read<std::byte>(g_GamePtrs.pUnlimFP);
 		g_GameVars.Invisibility = (bool)Read<std::byte>(g_GamePtrs.pInvis);
 		g_GameVars.ForceParry = (bool)Read<std::byte>(g_GamePtrs.pForceParry);
-
+		g_GameVars.isPaused = (bool)Read<std::byte>(g_GameVars.m_ModuleBase + g_GameVars.offsets.ptr_PAUSE_GAME);
 	}
 
 	void ERGame::UpdateGPlayerPos() {

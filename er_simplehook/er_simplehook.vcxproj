@@ -166,6 +166,7 @@
     <ClInclude Include="MinHook\src\hde\table32.h" />
     <ClInclude Include="MinHook\src\hde\table64.h" />
     <ClInclude Include="MinHook\src\trampoline.h" />
+    <ClInclude Include="tab_misc.h" />
     <ClInclude Include="tab_entity.h" />
     <ClInclude Include="tab_player.h" />
   </ItemGroup>
@@ -186,6 +187,7 @@
     <ClCompile Include="MinHook\src\hde\hde64.c" />
     <ClCompile Include="MinHook\src\hook.c" />
     <ClCompile Include="MinHook\src\trampoline.c" />
+    <ClCompile Include="tab_misc.cpp" />
     <ClCompile Include="tab_entity.cpp" />
     <ClCompile Include="tab_player.cpp" />
     <ClCompile Include="utils.hpp" />

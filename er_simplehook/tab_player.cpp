@@ -1,7 +1,5 @@
 #include "ERGame.hpp"
 #include "GameData.hpp"
-#include "logger.h"
-#include "mem_utils.hpp"
 #include "mem_utils.hpp"
 #include "tab_player.h"
 #include <memory>

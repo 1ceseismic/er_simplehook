@@ -30,7 +30,7 @@ struct Offsets {
 
 	int ptr_SET_FPS = 0x0DFA6C2;
 	int ptr_UNLOCK_FPS = 0x1958797;
-	int ptr_PAUSE_GAME = 0x0A868F6;
+	int ptr_PAUSE_GAME = 0xAF84B4;
 
 	//chracter debug falgs
 	int ptr_NO_DEAD = ptr_CHR_DEBUG_FLAGS + 0;
@@ -199,6 +199,7 @@ struct GameVariables {
 	bool UnlimFP = false;
 	bool Invisibility = false;
 	bool ForceParry = false;
+	bool isPaused = false;
 
 	uint32_t currentHP = 0;
 	uint32_t maxHP = 0;

@@ -1,7 +1,6 @@
 #include "ERGame.hpp"
 #include "GameData.hpp"
 #include "GuiWindow.h"
-#include "logger.h"
 #include "mem_utils.hpp"
 
 GuiWindow::GuiWindow() {
@@ -109,6 +108,11 @@ void GuiWindow::Update() {
 		}
 		if (ImGui::BeginTabItem("locations")) {
 			Tabs::Player::DrawTP();
+			ImGui::EndTabItem();
+		}
+
+		if (ImGui::BeginTabItem("Misc")) {
+			Tabs::Misc::Draw();
 			ImGui::EndTabItem();
 		}
 

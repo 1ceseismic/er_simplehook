@@ -4,6 +4,7 @@
 #include "Imgui/imgui_impl_win32.h"
 #include "ImGui/imgui_internal.h"
 #include "tab_entity.h"
+#include "tab_misc.h"
 #include "tab_player.h"
 #include <memory>
 #include <string>
