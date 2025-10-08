@@ -31,22 +31,27 @@ namespace ER
 
 		g_GamePtrs.pWorldChrMan = mem.ResolveStaticBase("WorldChrMan");
 		g_GamePtrs.pLocalPlayer = mem.ResolveAddress("LocalPlayer");
+		g_GamePtrs.pLocalPlayerOffset = mem.ResolveAddress("LocalPlayerOffset");
+		g_GamePtrs.pLockCamParam = mem.ResolveStaticBase("LockCamParam");
+		g_GamePtrs.pLockCamParamData = mem.ResolveAddress("LCPData");
+
+
 		g_GamePtrs.pNetManImp = mem.ResolveStaticBase("NetManImp");
 		g_GamePtrs.pPlayerTransform = mem.ResolveAddress("PlayerTransformComponent");
 		g_GamePtrs.pCharData = (pChrData*)mem.ResolveAddress("PlayerStatsComponent");
 
-
 		g_GamePtrs.pPlayerHP = mem.ResolveAddress("PlayerHP");
 		g_GamePtrs.pPlayerMaxHP = mem.ResolveAddress("PlayerMaxHP");
 		g_GamePtrs.pPlayerGravDisable = mem.ResolveAddress("PlayerGravity");
-		g_GamePtrs.pUnlimConsumables = (uintptr_t)(g_GameVars.m_ModuleBase + g_GameVars.offsets.ptr_UNLIM_CONSUME);
-		g_GamePtrs.pNoDead = (uintptr_t)(g_GameVars.m_ModuleBase + g_GameVars.offsets.ptr_NO_DEAD);
-		g_GamePtrs.pNoDeadHorse = (uintptr_t)(g_GameVars.m_ModuleBase + g_GameVars.offsets.ptr_NO_DEAD_HORSE);
-		g_GamePtrs.pUnlimStamina = (uintptr_t)(g_GameVars.m_ModuleBase + g_GameVars.offsets.ptr_UNLIM_STAMINA);
-		g_GamePtrs.pUnlimFP = (uintptr_t)(g_GameVars.m_ModuleBase + g_GameVars.offsets.ptr_UNLIM_FP);
-		g_GamePtrs.pInvis = (uintptr_t)(g_GameVars.m_ModuleBase + g_GameVars.offsets.ptr_INVISIBLE);
-		g_GamePtrs.pForceParry = (uintptr_t)(g_GameVars.m_ModuleBase + g_GameVars.offsets.ptr_FORCE_PARRY);
-
+		g_GamePtrs.pAnimSpeed = mem.ResolveAddress("PlayAnimSpeed");
+		g_GamePtrs.pUnlimConsumables = (uintptr_t)(base + g_GameVars.offsets.ptr_UNLIM_CONSUME);
+		g_GamePtrs.pNoDead = (uintptr_t)(base + g_GameVars.offsets.ptr_NO_DEAD);
+		g_GamePtrs.pNoDeadHorse = (uintptr_t)(base + g_GameVars.offsets.ptr_NO_DEAD_HORSE);
+		g_GamePtrs.pUnlimStamina = (uintptr_t)(base + g_GameVars.offsets.ptr_UNLIM_STAMINA);
+		g_GamePtrs.pUnlimFP = (uintptr_t)(base + g_GameVars.offsets.ptr_UNLIM_FP);
+		g_GamePtrs.pInvis = (uintptr_t)(base + g_GameVars.offsets.ptr_INVISIBLE);
+		g_GamePtrs.pForceParry = (uintptr_t)(base + g_GameVars.offsets.ptr_FORCE_PARRY);
+		//g_GamePtrs.pDrawPlayer = mem.ResolveBASE("ToggleDraw");
 
 		g_GamePtrs.pXGlobal = mem.ResolveAddress("xGlobal");
 		g_GamePtrs.pYGlobal = mem.ResolveAddress("yGlobal");
@@ -59,6 +64,7 @@ namespace ER
 
 		std::cout << "WorldChrMan is at: 0x" << std::hex << g_GamePtrs.pWorldChrMan << std::endl;
 		std::cout << "LocalPlayer is at: 0x" << std::hex << g_GamePtrs.pLocalPlayer << std::endl;
+		std::cout << "LocalPlayerOffset is at: 0x" << std::hex << g_GamePtrs.pLocalPlayerOffset << std::endl;
 
 		std::cout << "PlayerStatsComponent is at: 0x" << std::hex << (uintptr_t)g_GamePtrs.pCharData << std::dec << std::endl;
 		std::cout << "pXGlobal is at: 0x" << std::hex << g_GamePtrs.pXGlobal << std::endl;
@@ -66,27 +72,46 @@ namespace ER
 		std::cout << "pZGlobal is at: 0x" << std::hex << g_GamePtrs.pZGlobal << std::endl;
 
 		std::cout << "pUnlimConsumables is at: 0x" << std::hex << g_GamePtrs.pUnlimConsumables << std::endl;
+		std::cout << "pLockCamParam is at: 0x" << std::hex << g_GamePtrs.pLockCamParam << std::endl;
+
+		//uintptr_t fov_addr = g_GamePtrs.pLockCamParamData + 80;
+		//float fov = Read<float>(base + 0x7FF4BF3D0F74);
+
+		//std::cout << "fov " << fov << std::endl;
+
+		uintptr_t flagsbase = g_GamePtrs.pWorldChrMan + 0x10EF8;
+		uintptr_t before_onecfive = Read<uintptr_t>(flagsbase);
+		uintptr_t addr_after_zerooff = Read<uintptr_t>(before_onecfive + 0x0);
+		uintptr_t addr_at_onecfive = addr_after_zerooff + 0x1C5;
+
+		std::cout << "before_onecfive at: " << std::hex << before_onecfive << "\n";
+		std::cout << "addr_after_zerooff at: " << std::hex << addr_after_zerooff << "\n";
+		std::cout << "byte_of_stars at: " << std::hex << addr_at_onecfive << "\n";
+
+		//toggleBit(killchar, 7);
+		std::cout << "killchar enabled?: " << ReadBit(addr_at_onecfive, 7) << "\n";
+		toggleBit(addr_at_onecfive, 7);
+		std::cout << "killchar AFTER SET: " << ReadBit(addr_at_onecfive, 7) << "\n";
 
 	}
 
 	void ERGame::Update() {
 		UpdateGPlayerPos();
-		g_GamePtrs.pPlayerHP = mem.ResolveAddress("PlayerHP");
-		g_GamePtrs.pPlayerMaxHP = mem.ResolveAddress("PlayerMaxHP");
-		g_GamePtrs.pPlayerGravDisable = mem.ResolveAddress("PlayerGravity");
 		g_GamePtrs.pUnlimConsumables = (uintptr_t)(g_GameVars.m_ModuleBase + g_GameVars.offsets.ptr_UNLIM_CONSUME);
-
 		g_GameVars.currentHP = Read<uint32_t>(g_GamePtrs.pPlayerHP);
 		g_GameVars.maxHP = Read<uint32_t>(g_GamePtrs.pPlayerMaxHP);
 		g_GameVars.plyrGravDisable = Read<bool>(g_GamePtrs.pPlayerGravDisable);
-		g_GameVars.unlimConsumables = (bool)Read<std::byte>(g_GamePtrs.pUnlimConsumables);
-		g_GameVars.Invincible = (bool)Read<std::byte>(g_GamePtrs.pNoDead);
-		g_GameVars.InvincibleHorse = (bool)Read<std::byte>(g_GamePtrs.pNoDeadHorse);
-		g_GameVars.UnlimStamina = (bool)Read<std::byte>(g_GamePtrs.pUnlimStamina);
-		g_GameVars.UnlimFP = (bool)Read<std::byte>(g_GamePtrs.pUnlimFP);
-		g_GameVars.Invisibility = (bool)Read<std::byte>(g_GamePtrs.pInvis);
-		g_GameVars.ForceParry = (bool)Read<std::byte>(g_GamePtrs.pForceParry);
-		g_GameVars.isPaused = (bool)Read<std::byte>(g_GameVars.m_ModuleBase + g_GameVars.offsets.ptr_PAUSE_GAME);
+		g_GameVars.unlimConsumables = Read<bool>(g_GamePtrs.pUnlimConsumables);
+		g_GameVars.Invincible = Read<bool>(g_GamePtrs.pNoDead);
+		g_GameVars.InvincibleHorse = Read<bool>(g_GamePtrs.pNoDeadHorse);
+		g_GameVars.UnlimStamina = Read<bool>(g_GamePtrs.pUnlimStamina);
+		g_GameVars.UnlimFP = Read<bool>(g_GamePtrs.pUnlimFP);
+		g_GameVars.Invisibility = Read<bool>(g_GamePtrs.pInvis);
+		g_GameVars.ForceParry = Read<bool>(g_GamePtrs.pForceParry);
+		g_GameVars.isPaused = Read<bool>(g_GameVars.m_ModuleBase + g_GameVars.offsets.ptr_PAUSE_GAME);
+		g_GameVars.animSpeed = Read<bool>(g_GamePtrs.pAnimSpeed);
+		//g_GameVars.infjump = Read <bool>(g_GameVars.m_ModuleBase + g_GameVars.offsets.ptr_INFJUMP);
+		//g_GameVars.drawPlayer = (bool)Read<std::byte>(g_GamePtrs.pDrawPlayer);
 	}
 
 	void ERGame::UpdateGPlayerPos() {
@@ -124,7 +149,6 @@ namespace ER
 
 		std::cout << "disabling grav & writing coords during safe tp...\n";
 		Write(g_GamePtrs.pPlayerGravDisable, 1);
-		//std::this_thread::sleep_for(std::chrono::microseconds(5));
 		timer(50);
 
 		Write(g_GamePtrs.pXLocal, new_x);
@@ -132,7 +156,6 @@ namespace ER
 		Write(g_GamePtrs.pZLocal, new_z);
 
 		timer(tp_wait_time_ms);
-		//std::this_thread::sleep_for(std::chrono::milliseconds(tp_wait_time_ms));
 		Write(g_GamePtrs.pPlayerGravDisable, 0);
 
 		std::cout << "re-enabling grav\n";
@@ -146,12 +169,12 @@ namespace ER
 			return;
 		}
 
-		std::byte newFlagState = Read<bool>(flagptr) == 0 ? std::byte(1) : std::byte(0);
-		std::cout << "new flag val: " << (bool)newFlagState << "\n";
+		bool newFlagState = Read<bool>(flagptr) == 0 ? 1 : 0;
+		std::cout << "new flag val: " << newFlagState << "\n";
 
 		std::cout << "toggleflag passed flagptr: " << flagptr << "\n";
-		Write<std::byte>(flagptr, newFlagState);
-		std::cout << "read flag post-write: " << (bool)Read<std::byte>(flagptr) << "\n";
+		Write(flagptr, newFlagState);
+		std::cout << "read flag post-write: " << Read<bool>(flagptr) << "\n";
 
 	}
 }

@@ -151,3 +151,40 @@ void Patch(BYTE* dst, BYTE* src, unsigned int size) {
 	memcpy(dst, src, size);
 	VirtualProtect(dst, size, oldprotect, &oldprotect);
 }
+
+/// <summary>
+/// togglea specific bit within a byte
+/// bitindex values: 0-7  i.e index within byte
+/// </summary>
+/// <param name="addr"></param>
+/// <param name="bitIndex"></param>
+void toggleBit(uintptr_t addr, int bitIndex) {
+	__try {
+		uint8_t value = *(uint8_t*)addr;
+		value ^= (1 << bitIndex); //xor toggle
+		*(uint8_t*)addr = value;
+	} __except (EXCEPTION_EXECUTE_HANDLER) {
+		return;
+	}
+}
+
+void SetBit(uintptr_t address, int bitIndex, bool enable) {
+	__try {
+		uint8_t value = *(uint8_t*)address;
+		if (enable)
+			value |= (1 << bitIndex);   // set bit
+		else
+			value &= ~(1 << bitIndex);  // clear bit
+		*(uint8_t*)address = value;
+	} __except (EXCEPTION_EXECUTE_HANDLER) {}
+}
+
+bool ReadBit(uintptr_t address, int bitIndex) {
+	__try {
+		uint8_t value = *(uint8_t*)address;
+		return (value & (1 << bitIndex)) != 0;
+	} __except (EXCEPTION_EXECUTE_HANDLER) {
+		return false;
+	}
+}
+

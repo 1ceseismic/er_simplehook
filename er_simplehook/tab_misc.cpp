@@ -17,4 +17,17 @@ void Misc::Draw() {
 		uintptr_t flag = g_GameVars.m_ModuleBase + g_GameVars.offsets.ptr_PAUSE_GAME;
 		g_eldenGame->toggleFlag(flag);
 	}
+
+	if (ImGui::Checkbox("toggled player draw", &g_GameVars.drawPlayer)) {
+		uintptr_t flag = g_GameVars.m_ModuleBase + g_GameVars.offsets.ptr_togdraw;
+		g_eldenGame->toggleFlag(flag);
+	}
+
+	static float animSpeedCached = 1.0f;
+
+	animSpeedCached = Read<float>(g_GamePtrs.pAnimSpeed);
+
+	ImGui::SliderFloat("speed (global anim)", &animSpeedCached, 0.1f, 30.0f);
+	Write(g_GamePtrs.pAnimSpeed, animSpeedCached);
+
 }

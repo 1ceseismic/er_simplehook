@@ -26,11 +26,14 @@ struct Offsets {
 	int ptr_PLAYER_DATA = 0x3A18D80;
 	int ptr_W2S_FUNCTION = 0x0753CE0;
 
+
 	int ptr_FMV_SKIP = 0x0A9970E;
 
 	int ptr_SET_FPS = 0x0DFA6C2;
 	int ptr_UNLOCK_FPS = 0x1958797;
 	int ptr_PAUSE_GAME = 0xAF84B4;
+	int ptr_INFJUMP = 0x4105B1;
+	int ptr_togdraw = 0x167AA0;
 
 	//chracter debug falgs
 	int ptr_NO_DEAD = ptr_CHR_DEBUG_FLAGS + 0;
@@ -138,8 +141,12 @@ struct GamePointers {
 	uintptr_t pWorldChrMan = 0;
 	uintptr_t pGameDataMan = 0;
 	uintptr_t pLocalPlayer = 0;
+	uintptr_t pLocalPlayerOffset = 0;
 	uintptr_t pNetManImp = 0;
 	uintptr_t pPlayerTransform = 0;
+	uintptr_t pLockCamParam = 0;
+	uintptr_t pLockCamParamData = 0;
+
 
 	uintptr_t pPlayerHP = 0;
 	uintptr_t pPlayerMaxHP = 0;
@@ -166,7 +173,8 @@ struct GamePointers {
 	uintptr_t pUnlimFP = 0;
 	uintptr_t pInvis = 0;
 	uintptr_t pForceParry = 0;
-
+	uintptr_t pDrawPlayer = 0;
+	uintptr_t pAnimSpeed = 0;
 
 	uintptr_t playerPTR{};
 	pObject* pEntityObjectBase{};
@@ -200,7 +208,9 @@ struct GameVariables {
 	bool Invisibility = false;
 	bool ForceParry = false;
 	bool isPaused = false;
-
+	bool infjump = false;
+	bool drawPlayer = true;
+	float animSpeed = 1.0f;
 	uint32_t currentHP = 0;
 	uint32_t maxHP = 0;
 	Vector3 playerGPos{};

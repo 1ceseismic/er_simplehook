@@ -12,6 +12,9 @@
 
 extern void Nop(BYTE* dst, unsigned int size);
 extern void Patch(BYTE* dst, BYTE* src, unsigned int size);
+extern void toggleBit(uintptr_t addr, int bitIndex);
+extern void SetBit(uintptr_t address, int bitIndex, bool enable);
+extern bool ReadBit(uintptr_t address, int bitIndex);
 
 struct PointerInfo {
 	std::string name; // e.g. 'PlayerHP'
@@ -39,6 +42,7 @@ void Write(uintptr_t address, T value) {
 	}
 }
 
+
 class MemManager {
 public:
 
@@ -51,6 +55,7 @@ public:
 		m_moduleBase = reinterpret_cast<uintptr_t>(module);
 		std::cout << "Base attached: 0x" << std::hex << m_moduleBase << "\n";
 	}
+
 
 	uintptr_t ResolveStaticBase(const std::string& sb);
 	uintptr_t ResolveAddress(const std::string& name);
