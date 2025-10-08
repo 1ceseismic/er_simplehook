@@ -12,14 +12,12 @@ namespace ER
 		void Update();
 		void UpdateGPlayerPos();
 		void TPTO(Vector3 newPos);
-		void toggleFlag(uintptr_t& flagname);
 		int tp_wait_time_ms = 1500;
 	};
 
 } //namespace ER
 
 static MemManager& mem = MemManager::Get();
-
 inline std::unique_ptr<ER::ERGame> g_eldenGame;
 
 

@@ -5,31 +5,27 @@
 #include <string>
 
 extern "C" IMAGE_DOS_HEADER __ImageBase;
-//uintptr_t MemManager::ResolvePointerChain(uintptr_t baseOffset, const std::vector<uintptr_t>& offsets) {
-//	uintptr_t addr = m_moduleBase + baseOffset;
-//
-//	for (auto offset : offsets) {
-//		addr = *reinterpret_cast<uintptr_t*>(addr);
-//		if (!addr) return 0;
-//		addr += offset;
-//	}
-//
-//	return addr;
-//}
-
 using json = nlohmann::json;
 
-
-uintptr_t MemManager::ResolveStaticBase(const std::string& sb_name) {
-	return Read<uintptr_t>(m_moduleBase + m_staticBases.at(sb_name));
+PointerInfo& GetPtrInfo(uintptr_t ptraddr) {
+	return MemManager::Get().ptrInfos.at(ptraddr);
 }
 
-uintptr_t MemManager::ResolveAddress(const std::string& name) {
+uintptr_t MemManager::ResolveStaticBase(const std::string& sb_name, uintptr_t* asPtr) {
+	uintptr_t resolvedAddress = Read<uintptr_t>(m_moduleBase + m_staticBases.at(sb_name));
+	if (asPtr != nullptr) *asPtr = resolvedAddress;
+
+	if (!ptrInfos.count(resolvedAddress)) {
+		ptrInfos.insert_or_assign(resolvedAddress, m_pointers[sb_name]);
+	}
+	return resolvedAddress;
+}
+
+uintptr_t MemManager::ResolveAddress(const std::string& name, uintptr_t* asPtr) {
 	if (!m_pointers.count(name)) {
 		std::cerr << "Definition for '" << name << "' not found in addresses config." << std::endl;
 		return 0;
 	}
-
 	const auto& final_pointer_info = m_pointers.at(name);
 
 	// Build the full chain of base names until we hit a static base
@@ -39,18 +35,23 @@ uintptr_t MemManager::ResolveAddress(const std::string& name) {
 		base_chain.insert(base_chain.begin(), current_base);
 		current_base = m_pointers.at(current_base).base;
 	}
-
-	//current_base should be a static base e.g WorldChrMan
-	if (!m_staticBases.count(current_base)) {
+	// 1. Check if the chain is empty or if its FIRST element is not a static base.
+	if (base_chain.empty() || !m_staticBases.count(base_chain.front())) {
 		std::cerr << "Pointer chain for '" << name << "' does not start from a known static base." << std::endl;
 		return 0;
 	}
 
-	// Start traversal from the static base RVA
-	uintptr_t current_address = Read<uintptr_t>(m_moduleBase + m_staticBases.at(current_base));
+	// 2. Get the static base name from the front of the chain.
+	const std::string static_base_name = base_chain.front();
+	// Remove it from the chain since we're about to process it.
+	base_chain.erase(base_chain.begin());
+
+	// 3. Start traversal from the static base address.
+	uintptr_t current_address = Read<uintptr_t>(m_moduleBase + m_staticBases.at(static_base_name));
 	if (current_address == 0) return 0;
 
-	// Walk the intermediate chains (e.g., LocalPlayer, PlayerStatsComponent)
+	// 4. Walk the rest of the intermediate chains (e.g., LocalPlayer, PlayerStatsComponent).
+	//    The static base is already handled, so we just loop through what's left.
 	for (const auto& base_name : base_chain) {
 		const auto& info = m_pointers.at(base_name);
 		for (const auto& offset : info.offsets) {
@@ -59,29 +60,28 @@ uintptr_t MemManager::ResolveAddress(const std::string& name) {
 		}
 	}
 
-	for (size_t i = 0; i < final_pointer_info.offsets.size(); ++i) {
-		uintptr_t offset = final_pointer_info.offsets[i];
+	current_address = pToAddr(current_address, final_pointer_info.offsets);
+	if (current_address == 0) return 0;
+	if (asPtr != nullptr) *asPtr = current_address;
 
-		// last offset; we just add it to get the final address
-		if (i == final_pointer_info.offsets.size() - 1) {
-			current_address += offset;
-		} else {
-			//othrwise, dereference it
-			current_address = Read<uintptr_t>(current_address + offset);
-		}
-
-		if (current_address == 0) return 0;
+	if (ptrInfos.find(current_address) == ptrInfos.end()) {
+		PointerInfo info2cache = m_pointers.at(name);
+		info2cache.addr = current_address;
+		ptrInfos.insert({ current_address, info2cache });
 	}
+
+	m_pointers.at(name).addr = current_address;
 
 	return current_address;
 }
 
 uintptr_t MemManager::pToAddr(uintptr_t base, const std::vector<uint32_t>& offsets) {
 	uintptr_t addr = base;
-	for (size_t i = 0; i < offsets.size(); ++i) {
+	for (size_t i = 0; i < offsets.size() - 1; ++i) {
 		addr = Read<uintptr_t>(addr + offsets[i]);  // safe read wrapper
 		if (!addr) break;
 	}
+	addr += offsets.back();
 	return addr;
 }
 
@@ -95,6 +95,7 @@ void ParsePointerSection(const json& section, std::map<std::string, PointerInfo>
 		for (const auto& offset : value.at("offsets")) {
 			info.offsets.push_back(offset.get<intptr_t>());
 		}
+		info.bitIndex = value.contains("bit") ? value.at("bit").get<int>() : -1;
 		map[key] = info;
 	}
 }
@@ -124,6 +125,29 @@ bool MemManager::Load(const std::string& filename) {
 	}
 
 	return true;
+}
+
+bool ReadValue(const PointerInfo& entry) {
+	uintptr_t addr = entry.addr;
+
+	if (entry.type == "bit" && entry.bitIndex >= 0) {
+		return ReadBit(addr, entry.bitIndex);
+	} else if (entry.type == "byte") {
+		return Read<uint8_t>(addr);
+	}
+	return false;
+}
+
+void WriteValue(const PointerInfo& entry, bool value) {
+	std::cout << "entry name writevalue: " << entry.name << "\n";
+	std::cout << "entry addr: " << std::hex << entry.addr << "\n";
+	std::cout << "entry bitIndex: " << std::hex << entry.bitIndex << "\n";
+
+	if (entry.type == "bit" && entry.bitIndex >= 0) {
+		SetBit(entry.addr, entry.bitIndex, value);
+	} else if (entry.type == "byte") {
+		Write<uint8_t>(entry.addr, value ? 1 : 0);
+	}
 }
 
 
@@ -187,4 +211,29 @@ bool ReadBit(uintptr_t address, int bitIndex) {
 		return false;
 	}
 }
+
+
+void toggleFlag(uintptr_t& flagptr) {
+	if (!flagptr) {
+		std::cout << "flag passed to toggleFlag is null, returning \n";
+		return;
+	}
+
+	std::cout << "toggleflag passed flagptr: " << flagptr << "\n";
+	bool newFlagState = Read<bool>(flagptr) == 0 ? 1 : 0;
+	std::cout << "new flag val: " << newFlagState << "\n";
+	Write(flagptr, newFlagState);
+	std::cout << "read flag post-write: " << Read<bool>(flagptr) << "\n";
+
+}
+
+//void toggleValue(const PointerInfo& entry) {
+//	uintptr_t addr = MemManager::Get().ResolveAddress(entry.name);
+//	if (entry.type == "bit" && entry.bitIndex >= 0) {
+//		toggleBit(addr, entry.bitIndex);
+//	} else {
+//		Write(addr, Read<bool>(addr) == 0 ? 1 : 0);
+//	}
+//
+//}
 

@@ -16,7 +16,6 @@ struct PlayerStats {
 	char pad_0000[0x138];
 	int currentHP;
 	int maxHP;
-
 };
 
 struct Offsets {
@@ -43,6 +42,8 @@ struct Offsets {
 	int ptr_UNLIM_FP = ptr_CHR_DEBUG_FLAGS + 5;
 	int ptr_INVISIBLE = ptr_CHR_DEBUG_FLAGS + 8;
 	int ptr_FORCE_PARRY = ptr_CHR_DEBUG_FLAGS + 13;
+	//int killCharBit = GetPtrInfo(g_GamePtrs.pKillCharacter).bitIndex;
+
 };
 
 
@@ -160,7 +161,6 @@ struct GamePointers {
 	uintptr_t pYLocal = 0;
 	uintptr_t pZLocal = 0;
 
-	uintptr_t pAnimation = 0;
 
 	//debug flag pointers 
 	// (should probably support them natively instead of replicating here)
@@ -175,6 +175,9 @@ struct GamePointers {
 	uintptr_t pForceParry = 0;
 	uintptr_t pDrawPlayer = 0;
 	uintptr_t pAnimSpeed = 0;
+	uintptr_t pAnimation = 0;
+	uintptr_t pKillCharacter = 0;
+
 
 	uintptr_t playerPTR{};
 	pObject* pEntityObjectBase{};
@@ -211,6 +214,8 @@ struct GameVariables {
 	bool infjump = false;
 	bool drawPlayer = true;
 	float animSpeed = 1.0f;
+	int animPlayer = 0;
+
 	uint32_t currentHP = 0;
 	uint32_t maxHP = 0;
 	Vector3 playerGPos{};

@@ -21,29 +21,29 @@ namespace ER
 		std::cout << "ergame init module base: " << base << "\n";
 
 		if (!mem.Load("addresses.json")) {
-			std::cerr << "failed to load adresses.json\n";
+			std::cerr << "failed to load addresses.json\n";
 			return;
 		}
 
-		uintptr_t wcm_base = mem.ResolveStaticBase("WorldChrMan");
-		std::cout << "value at wcm_base = " << wcm_base << "\n";
-		auto wcm_BasePtr = Read<uint64_t>(wcm_base) + 0x1F1B0;
-
-		g_GamePtrs.pWorldChrMan = mem.ResolveStaticBase("WorldChrMan");
-		g_GamePtrs.pLocalPlayer = mem.ResolveAddress("LocalPlayer");
-		g_GamePtrs.pLocalPlayerOffset = mem.ResolveAddress("LocalPlayerOffset");
-		g_GamePtrs.pLockCamParam = mem.ResolveStaticBase("LockCamParam");
-		g_GamePtrs.pLockCamParamData = mem.ResolveAddress("LCPData");
+		mem.ResolveStaticBase("WorldChrMan", &g_GamePtrs.pWorldChrMan);
+		std::cout << "pworldchamrna is now at: " << std::hex << g_GamePtrs.pWorldChrMan;
+		mem.ResolveAddress("LocalPlayer", &g_GamePtrs.pLocalPlayer);
+		mem.ResolveAddress("LocalPlayerOffset", &g_GamePtrs.pLocalPlayerOffset);
+		mem.ResolveStaticBase("LockCamParam", &g_GamePtrs.pLockCamParam);
+		mem.ResolveAddress("LCPData", &g_GamePtrs.pLockCamParamData);
 
 
-		g_GamePtrs.pNetManImp = mem.ResolveStaticBase("NetManImp");
-		g_GamePtrs.pPlayerTransform = mem.ResolveAddress("PlayerTransformComponent");
-		g_GamePtrs.pCharData = (pChrData*)mem.ResolveAddress("PlayerStatsComponent");
+		mem.ResolveStaticBase("NetManImp", &g_GamePtrs.pNetManImp);
+		mem.ResolveAddress("PlayerTransformComponent", &g_GamePtrs.pPlayerTransform);
+		g_GamePtrs.pCharData = (pChrData*)mem.ResolveAddress("PlayerStatsComponent", nullptr);
 
-		g_GamePtrs.pPlayerHP = mem.ResolveAddress("PlayerHP");
-		g_GamePtrs.pPlayerMaxHP = mem.ResolveAddress("PlayerMaxHP");
-		g_GamePtrs.pPlayerGravDisable = mem.ResolveAddress("PlayerGravity");
-		g_GamePtrs.pAnimSpeed = mem.ResolveAddress("PlayAnimSpeed");
+		mem.ResolveAddress("PlayerHP", &g_GamePtrs.pPlayerHP);
+		mem.ResolveAddress("PlayerMaxHP", &g_GamePtrs.pPlayerMaxHP);
+		mem.ResolveAddress("PlayerGravity", &g_GamePtrs.pPlayerGravDisable);
+		mem.ResolveAddress("PlayAnimSpeed", &g_GamePtrs.pAnimSpeed);
+		mem.ResolveAddress("PlayerAnimation", &g_GamePtrs.pAnimation);
+		mem.ResolveAddress("KillCharacter", &g_GamePtrs.pKillCharacter);
+
 		g_GamePtrs.pUnlimConsumables = (uintptr_t)(base + g_GameVars.offsets.ptr_UNLIM_CONSUME);
 		g_GamePtrs.pNoDead = (uintptr_t)(base + g_GameVars.offsets.ptr_NO_DEAD);
 		g_GamePtrs.pNoDeadHorse = (uintptr_t)(base + g_GameVars.offsets.ptr_NO_DEAD_HORSE);
@@ -53,13 +53,13 @@ namespace ER
 		g_GamePtrs.pForceParry = (uintptr_t)(base + g_GameVars.offsets.ptr_FORCE_PARRY);
 		//g_GamePtrs.pDrawPlayer = mem.ResolveBASE("ToggleDraw");
 
-		g_GamePtrs.pXGlobal = mem.ResolveAddress("xGlobal");
-		g_GamePtrs.pYGlobal = mem.ResolveAddress("yGlobal");
-		g_GamePtrs.pZGlobal = mem.ResolveAddress("zGlobal");
+		mem.ResolveAddress("xGlobal", &g_GamePtrs.pXGlobal);
+		mem.ResolveAddress("yGlobal", &g_GamePtrs.pYGlobal);
+		mem.ResolveAddress("zGlobal", &g_GamePtrs.pZGlobal);
 
-		g_GamePtrs.pXLocal = mem.ResolveAddress("xPlayer");
-		g_GamePtrs.pYLocal = mem.ResolveAddress("yPlayer");
-		g_GamePtrs.pZLocal = mem.ResolveAddress("zPlayer");
+		mem.ResolveAddress("xPlayer", &g_GamePtrs.pXLocal);
+		mem.ResolveAddress("yPlayer", &g_GamePtrs.pYLocal);
+		mem.ResolveAddress("zPlayer", &g_GamePtrs.pZLocal);
 
 
 		std::cout << "WorldChrMan is at: 0x" << std::hex << g_GamePtrs.pWorldChrMan << std::endl;
@@ -74,11 +74,6 @@ namespace ER
 		std::cout << "pUnlimConsumables is at: 0x" << std::hex << g_GamePtrs.pUnlimConsumables << std::endl;
 		std::cout << "pLockCamParam is at: 0x" << std::hex << g_GamePtrs.pLockCamParam << std::endl;
 
-		//uintptr_t fov_addr = g_GamePtrs.pLockCamParamData + 80;
-		//float fov = Read<float>(base + 0x7FF4BF3D0F74);
-
-		//std::cout << "fov " << fov << std::endl;
-
 		uintptr_t flagsbase = g_GamePtrs.pWorldChrMan + 0x10EF8;
 		uintptr_t before_onecfive = Read<uintptr_t>(flagsbase);
 		uintptr_t addr_after_zerooff = Read<uintptr_t>(before_onecfive + 0x0);
@@ -88,10 +83,9 @@ namespace ER
 		std::cout << "addr_after_zerooff at: " << std::hex << addr_after_zerooff << "\n";
 		std::cout << "byte_of_stars at: " << std::hex << addr_at_onecfive << "\n";
 
-		//toggleBit(killchar, 7);
-		std::cout << "killchar enabled?: " << ReadBit(addr_at_onecfive, 7) << "\n";
-		toggleBit(addr_at_onecfive, 7);
-		std::cout << "killchar AFTER SET: " << ReadBit(addr_at_onecfive, 7) << "\n";
+		//std::cout << "killchar enabled?: " << ReadBit(addr_at_onecfive, 7) << "\n";
+		//toggleBit(addr_at_onecfive, 7);
+		//std::cout << "killchar AFTER SET: " << ReadBit(addr_at_onecfive, 7) << "\n";
 
 	}
 
@@ -110,19 +104,13 @@ namespace ER
 		g_GameVars.ForceParry = Read<bool>(g_GamePtrs.pForceParry);
 		g_GameVars.isPaused = Read<bool>(g_GameVars.m_ModuleBase + g_GameVars.offsets.ptr_PAUSE_GAME);
 		g_GameVars.animSpeed = Read<bool>(g_GamePtrs.pAnimSpeed);
+		g_GameVars.animPlayer = Read<bool>(g_GamePtrs.pAnimation);
+
 		//g_GameVars.infjump = Read <bool>(g_GameVars.m_ModuleBase + g_GameVars.offsets.ptr_INFJUMP);
 		//g_GameVars.drawPlayer = (bool)Read<std::byte>(g_GamePtrs.pDrawPlayer);
 	}
 
 	void ERGame::UpdateGPlayerPos() {
-
-		//g_GamePtrs.pXGlobal = mem.ResolveAddress("xGlobal");
-		//g_GamePtrs.pYGlobal = mem.ResolveAddress("yGlobal");
-		//g_GamePtrs.pZGlobal = mem.ResolveAddress("zGlobal");
-		//g_GamePtrs.pXLocal = mem.ResolveAddress("xPlayer");
-		//g_GamePtrs.pYLocal = mem.ResolveAddress("yPlayer");
-		//g_GamePtrs.pZLocal = mem.ResolveAddress("zPlayer");
-
 		float x = Read<float_t>(g_GamePtrs.pXGlobal);
 		float y = Read<float_t>(g_GamePtrs.pYGlobal);
 		float z = Read<float_t>(g_GamePtrs.pZGlobal);
@@ -134,6 +122,8 @@ namespace ER
 		g_GameVars.playerGPos = { x,y,z };
 		g_GameVars.playerLPos = { xl,yl,zl };
 	}
+
+
 
 	void ERGame::TPTO(Vector3 newPos) {
 		printf("TPTO called with newpos= %f, %f, %f \n", newPos.x, newPos.y, newPos.z);
@@ -162,19 +152,5 @@ namespace ER
 
 	}
 
-	void ERGame::toggleFlag(uintptr_t& flagptr) {
 
-		if (!flagptr) {
-			std::cout << "flag passed to toggleFlag is null, returning \n";
-			return;
-		}
-
-		bool newFlagState = Read<bool>(flagptr) == 0 ? 1 : 0;
-		std::cout << "new flag val: " << newFlagState << "\n";
-
-		std::cout << "toggleflag passed flagptr: " << flagptr << "\n";
-		Write(flagptr, newFlagState);
-		std::cout << "read flag post-write: " << Read<bool>(flagptr) << "\n";
-
-	}
 }

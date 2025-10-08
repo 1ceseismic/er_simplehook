@@ -31,7 +31,7 @@ std::vector<FlagInfo>& getFlags() {
 
 void CreateFlagCheckbox(const char* label, bool* v, uintptr_t& flagPtr) {
 	if (ImGui::Checkbox(label, v)) {
-		g_eldenGame->toggleFlag(flagPtr);
+		toggleFlag(flagPtr);
 	}
 }
 
