@@ -13,12 +13,10 @@ namespace ER
 {
 	void ERGame::Init() {
 		std::cout << "initialisng ERGAME\n";
-
 		mem = MemManager::Get();
 		uintptr_t base = mem.GetModuleBaseAddress();
 		g_GameVars.m_ModuleBase = base;
-
-		std::cout << "ergame init module base: " << base << "\n";
+		std::cout << "ergame init module base: 0x" << std::hex << base << "\n";
 
 		if (!mem.Load("addresses.json")) {
 			std::cerr << "failed to load addresses.json\n";
@@ -26,13 +24,11 @@ namespace ER
 		}
 
 		mem.ResolveStaticBase("WorldChrMan", &g_GamePtrs.pWorldChrMan);
-		std::cout << "pworldchamrna is now at: " << std::hex << g_GamePtrs.pWorldChrMan;
 		mem.ResolveAddress("LocalPlayer", &g_GamePtrs.pLocalPlayer);
 		mem.ResolveAddress("LocalPlayerOffset", &g_GamePtrs.pLocalPlayerOffset);
 		mem.ResolveStaticBase("LockCamParam", &g_GamePtrs.pLockCamParam);
 		mem.ResolveAddress("LCPData", &g_GamePtrs.pLockCamParamData);
-
-
+		mem.ResolveStaticBase("CSFlipper", &g_GamePtrs.pCSFlipper);
 		mem.ResolveStaticBase("NetManImp", &g_GamePtrs.pNetManImp);
 		mem.ResolveAddress("PlayerTransformComponent", &g_GamePtrs.pPlayerTransform);
 		g_GamePtrs.pCharData = (pChrData*)mem.ResolveAddress("PlayerStatsComponent", nullptr);
@@ -43,15 +39,17 @@ namespace ER
 		mem.ResolveAddress("PlayAnimSpeed", &g_GamePtrs.pAnimSpeed);
 		mem.ResolveAddress("PlayerAnimation", &g_GamePtrs.pAnimation);
 		mem.ResolveAddress("KillCharacter", &g_GamePtrs.pKillCharacter);
+		mem.ResolveAddress("ToggleDraw", &g_GamePtrs.pDrawPlayer);
+		mem.ResolveAddress("PlayerNoDamage", &g_GamePtrs.pPlayerNoDmg);
 
 		g_GamePtrs.pUnlimConsumables = (uintptr_t)(base + g_GameVars.offsets.ptr_UNLIM_CONSUME);
 		g_GamePtrs.pNoDead = (uintptr_t)(base + g_GameVars.offsets.ptr_NO_DEAD);
+		g_GamePtrs.pOnePunchMan = (uintptr_t)(base + g_GameVars.offsets.ptr_ONEHITKILL);
 		g_GamePtrs.pNoDeadHorse = (uintptr_t)(base + g_GameVars.offsets.ptr_NO_DEAD_HORSE);
 		g_GamePtrs.pUnlimStamina = (uintptr_t)(base + g_GameVars.offsets.ptr_UNLIM_STAMINA);
 		g_GamePtrs.pUnlimFP = (uintptr_t)(base + g_GameVars.offsets.ptr_UNLIM_FP);
 		g_GamePtrs.pInvis = (uintptr_t)(base + g_GameVars.offsets.ptr_INVISIBLE);
 		g_GamePtrs.pForceParry = (uintptr_t)(base + g_GameVars.offsets.ptr_FORCE_PARRY);
-		//g_GamePtrs.pDrawPlayer = mem.ResolveBASE("ToggleDraw");
 
 		mem.ResolveAddress("xGlobal", &g_GamePtrs.pXGlobal);
 		mem.ResolveAddress("yGlobal", &g_GamePtrs.pYGlobal);
@@ -62,52 +60,50 @@ namespace ER
 		mem.ResolveAddress("zPlayer", &g_GamePtrs.pZLocal);
 
 
-		std::cout << "WorldChrMan is at: 0x" << std::hex << g_GamePtrs.pWorldChrMan << std::endl;
-		std::cout << "LocalPlayer is at: 0x" << std::hex << g_GamePtrs.pLocalPlayer << std::endl;
-		std::cout << "LocalPlayerOffset is at: 0x" << std::hex << g_GamePtrs.pLocalPlayerOffset << std::endl;
+		std::cout << "WorldChrMan points to: 0x" << std::hex << g_GamePtrs.pWorldChrMan << std::endl;
+		std::cout << "LocalPlayer points to: 0x" << std::hex << g_GamePtrs.pLocalPlayer << std::endl;
+		std::cout << "LocalPlayerOffset points to:: 0x" << std::hex << g_GamePtrs.pLocalPlayerOffset << std::endl;
+		std::cout << "CSFlipper points to: 0x" << std::hex << g_GamePtrs.pCSFlipper << std::endl;
 
-		std::cout << "PlayerStatsComponent is at: 0x" << std::hex << (uintptr_t)g_GamePtrs.pCharData << std::dec << std::endl;
-		std::cout << "pXGlobal is at: 0x" << std::hex << g_GamePtrs.pXGlobal << std::endl;
-		std::cout << "pYGlobal is at: 0x" << std::hex << g_GamePtrs.pYGlobal << std::endl;
-		std::cout << "pZGlobal is at: 0x" << std::hex << g_GamePtrs.pZGlobal << std::endl;
+		std::cout << "PlayerStatsComponent points to: 0x" << std::hex << (uintptr_t)g_GamePtrs.pCharData << std::dec << std::endl;
+		std::cout << "pXGlobal points to: 0x" << std::hex << g_GamePtrs.pXGlobal << std::endl;
+		std::cout << "pYGlobal points to: 0x" << std::hex << g_GamePtrs.pYGlobal << std::endl;
+		std::cout << "pZGlobal points to: 0x" << std::hex << g_GamePtrs.pZGlobal << std::endl;
 
-		std::cout << "pUnlimConsumables is at: 0x" << std::hex << g_GamePtrs.pUnlimConsumables << std::endl;
-		std::cout << "pLockCamParam is at: 0x" << std::hex << g_GamePtrs.pLockCamParam << std::endl;
+		std::cout << "pUnlimConsumables points to: 0x" << std::hex << g_GamePtrs.pUnlimConsumables << std::endl;
+		std::cout << "pLockCamParam points to: 0x" << std::hex << g_GamePtrs.pLockCamParam << std::endl;
+		std::cout << "pOnePunchMan points to: 0x" << std::hex << g_GamePtrs.pOnePunchMan << std::endl;
 
-		uintptr_t flagsbase = g_GamePtrs.pWorldChrMan + 0x10EF8;
-		uintptr_t before_onecfive = Read<uintptr_t>(flagsbase);
-		uintptr_t addr_after_zerooff = Read<uintptr_t>(before_onecfive + 0x0);
-		uintptr_t addr_at_onecfive = addr_after_zerooff + 0x1C5;
 
-		std::cout << "before_onecfive at: " << std::hex << before_onecfive << "\n";
-		std::cout << "addr_after_zerooff at: " << std::hex << addr_after_zerooff << "\n";
-		std::cout << "byte_of_stars at: " << std::hex << addr_at_onecfive << "\n";
+		std::cout << "fov read: " << Read<float_t>(g_GamePtrs.pLockCamParamData + 0x14) << "\n";
 
-		//std::cout << "killchar enabled?: " << ReadBit(addr_at_onecfive, 7) << "\n";
-		//toggleBit(addr_at_onecfive, 7);
-		//std::cout << "killchar AFTER SET: " << ReadBit(addr_at_onecfive, 7) << "\n";
+		Write<float_t>(g_GamePtrs.pLockCamParamData + 0x14, 80.0f);
+		std::cout << "fov read AFTER WRITE: " << Read<float_t>(g_GamePtrs.pLockCamParamData + 0x14) << "\n";
 
 	}
 
 	void ERGame::Update() {
+		updateFPS();
 		UpdateGPlayerPos();
-		g_GamePtrs.pUnlimConsumables = (uintptr_t)(g_GameVars.m_ModuleBase + g_GameVars.offsets.ptr_UNLIM_CONSUME);
 		g_GameVars.currentHP = Read<uint32_t>(g_GamePtrs.pPlayerHP);
 		g_GameVars.maxHP = Read<uint32_t>(g_GamePtrs.pPlayerMaxHP);
+		g_GameVars.animSpeed = Read<float>(g_GamePtrs.pAnimSpeed);
+
+		g_GameVars.isPaused = Read<bool>(g_GameVars.m_ModuleBase + g_GameVars.offsets.ptr_PAUSE_GAME);
+		g_GameVars.infjump = Read <bool>(g_GameVars.m_ModuleBase + g_GameVars.offsets.ptr_INFJUMP);
+
 		g_GameVars.plyrGravDisable = Read<bool>(g_GamePtrs.pPlayerGravDisable);
 		g_GameVars.unlimConsumables = Read<bool>(g_GamePtrs.pUnlimConsumables);
 		g_GameVars.Invincible = Read<bool>(g_GamePtrs.pNoDead);
 		g_GameVars.InvincibleHorse = Read<bool>(g_GamePtrs.pNoDeadHorse);
+		g_GameVars.oneHitKill = Read<bool>(g_GamePtrs.pOnePunchMan);
 		g_GameVars.UnlimStamina = Read<bool>(g_GamePtrs.pUnlimStamina);
 		g_GameVars.UnlimFP = Read<bool>(g_GamePtrs.pUnlimFP);
 		g_GameVars.Invisibility = Read<bool>(g_GamePtrs.pInvis);
 		g_GameVars.ForceParry = Read<bool>(g_GamePtrs.pForceParry);
-		g_GameVars.isPaused = Read<bool>(g_GameVars.m_ModuleBase + g_GameVars.offsets.ptr_PAUSE_GAME);
-		g_GameVars.animSpeed = Read<bool>(g_GamePtrs.pAnimSpeed);
 		g_GameVars.animPlayer = Read<bool>(g_GamePtrs.pAnimation);
-
-		//g_GameVars.infjump = Read <bool>(g_GameVars.m_ModuleBase + g_GameVars.offsets.ptr_INFJUMP);
-		//g_GameVars.drawPlayer = (bool)Read<std::byte>(g_GamePtrs.pDrawPlayer);
+		g_GameVars.drawPlayer = Read<bool>(g_GamePtrs.pDrawPlayer);
+		g_GameVars.playerNoDmg = Read<bool>(g_GamePtrs.pPlayerNoDmg);
 	}
 
 	void ERGame::UpdateGPlayerPos() {
@@ -152,5 +148,11 @@ namespace ER
 
 	}
 
+	void ERGame::updateFPS() {
+		if (g_GameVars.c_FPS != g_GameVars.f_FPS) {
 
+		}
+
+
+	}
 }

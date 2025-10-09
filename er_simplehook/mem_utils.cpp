@@ -7,17 +7,15 @@
 extern "C" IMAGE_DOS_HEADER __ImageBase;
 using json = nlohmann::json;
 
-PointerInfo& GetPtrInfo(uintptr_t ptraddr) {
-	return MemManager::Get().ptrInfos.at(ptraddr);
+PointerInfo& MemManager::GetPtrInfo(uintptr_t* ptraddr) {
+	auto it = m_ptrToInfo.find(ptraddr);
+	if (it == m_ptrToInfo.end()) std::cout << "ptr passed to getptrinfo not in map\n";
+	return *it->second;
 }
 
 uintptr_t MemManager::ResolveStaticBase(const std::string& sb_name, uintptr_t* asPtr) {
 	uintptr_t resolvedAddress = Read<uintptr_t>(m_moduleBase + m_staticBases.at(sb_name));
-	if (asPtr != nullptr) *asPtr = resolvedAddress;
-
-	if (!ptrInfos.count(resolvedAddress)) {
-		ptrInfos.insert_or_assign(resolvedAddress, m_pointers[sb_name]);
-	}
+	if (asPtr != nullptr) { *asPtr = resolvedAddress; }
 	return resolvedAddress;
 }
 
@@ -35,6 +33,8 @@ uintptr_t MemManager::ResolveAddress(const std::string& name, uintptr_t* asPtr) 
 		base_chain.insert(base_chain.begin(), current_base);
 		current_base = m_pointers.at(current_base).base;
 	}
+	base_chain.insert(base_chain.begin(), current_base);
+
 	// 1. Check if the chain is empty or if its FIRST element is not a static base.
 	if (base_chain.empty() || !m_staticBases.count(base_chain.front())) {
 		std::cerr << "Pointer chain for '" << name << "' does not start from a known static base." << std::endl;
@@ -62,15 +62,14 @@ uintptr_t MemManager::ResolveAddress(const std::string& name, uintptr_t* asPtr) 
 
 	current_address = pToAddr(current_address, final_pointer_info.offsets);
 	if (current_address == 0) return 0;
-	if (asPtr != nullptr) *asPtr = current_address;
-
-	if (ptrInfos.find(current_address) == ptrInfos.end()) {
-		PointerInfo info2cache = m_pointers.at(name);
-		info2cache.addr = current_address;
-		ptrInfos.insert({ current_address, info2cache });
-	}
 
 	m_pointers.at(name).addr = current_address;
+	PointerInfo& info = m_pointers.at(name);
+
+	if (asPtr != nullptr) {
+		*asPtr = current_address;
+		m_ptrToInfo[asPtr] = &info;
+	}
 
 	return current_address;
 }
@@ -127,18 +126,24 @@ bool MemManager::Load(const std::string& filename) {
 	return true;
 }
 
-bool ReadValue(const PointerInfo& entry) {
+bool ReadValue(uintptr_t ptr) {
+	PointerInfo& entry = MemManager::Get().GetPtrInfo(&ptr);
+	if (entry.addr == 0) std::cout << "ptr in readvalue has null .addr (0) \n";
 	uintptr_t addr = entry.addr;
 
 	if (entry.type == "bit" && entry.bitIndex >= 0) {
 		return ReadBit(addr, entry.bitIndex);
 	} else if (entry.type == "byte") {
 		return Read<uint8_t>(addr);
+	} else if (entry.type == "int") {
+		return Read<uint32_t>(addr);
+	} else if (entry.type == "float") {
+		return Read<float_t>(addr);
 	}
 	return false;
 }
 
-void WriteValue(const PointerInfo& entry, bool value) {
+void WriteValue(PointerInfo& entry, bool value) {
 	std::cout << "entry name writevalue: " << entry.name << "\n";
 	std::cout << "entry addr: " << std::hex << entry.addr << "\n";
 	std::cout << "entry bitIndex: " << std::hex << entry.bitIndex << "\n";
@@ -147,15 +152,14 @@ void WriteValue(const PointerInfo& entry, bool value) {
 		SetBit(entry.addr, entry.bitIndex, value);
 	} else if (entry.type == "byte") {
 		Write<uint8_t>(entry.addr, value ? 1 : 0);
+	} else if (entry.type == "int") {
+		Write<uint32_t>(entry.addr, value);
+	} else if (entry.type == "float") {
+		Write<float_t>(entry.addr, value);
 	}
 }
 
 
-/// <summary>
-/// Clear Bytes
-/// </summary>
-/// <param name="dst">Address</param>
-/// <param name="size">Size</param>
 void Nop(BYTE* dst, unsigned int size) {
 	DWORD oldprotect;
 	VirtualProtect(dst, size, PAGE_EXECUTE_READWRITE, &oldprotect);
@@ -163,12 +167,7 @@ void Nop(BYTE* dst, unsigned int size) {
 	VirtualProtect(dst, size, oldprotect, &oldprotect);
 }
 
-/// <summary>
-/// Patch Bytes
-/// </summary>
-/// <param name="dst">Address</param>
-/// <param name="src">Value</param>
-/// <param name="size">Size</param>
+
 void Patch(BYTE* dst, BYTE* src, unsigned int size) {
 	DWORD oldprotect;
 	VirtualProtect(dst, size, PAGE_EXECUTE_READWRITE, &oldprotect);
@@ -183,6 +182,7 @@ void Patch(BYTE* dst, BYTE* src, unsigned int size) {
 /// <param name="addr"></param>
 /// <param name="bitIndex"></param>
 void toggleBit(uintptr_t addr, int bitIndex) {
+	std::cout << "togling at addr: " << addr << " bit index: " << bitIndex << "\n";
 	__try {
 		uint8_t value = *(uint8_t*)addr;
 		value ^= (1 << bitIndex); //xor toggle
@@ -203,7 +203,7 @@ void SetBit(uintptr_t address, int bitIndex, bool enable) {
 	} __except (EXCEPTION_EXECUTE_HANDLER) {}
 }
 
-bool ReadBit(uintptr_t address, int bitIndex) {
+bool ReadBit(const uintptr_t address, int bitIndex) {
 	__try {
 		uint8_t value = *(uint8_t*)address;
 		return (value & (1 << bitIndex)) != 0;
@@ -212,8 +212,11 @@ bool ReadBit(uintptr_t address, int bitIndex) {
 	}
 }
 
-
-void toggleFlag(uintptr_t& flagptr) {
+/// <summary>
+/// im lazy so this is for uintptr_t type
+/// </summary>
+/// <param name="flagptr"></param>
+void toggleFlag(uintptr_t flagptr) {
 	if (!flagptr) {
 		std::cout << "flag passed to toggleFlag is null, returning \n";
 		return;
@@ -227,13 +230,25 @@ void toggleFlag(uintptr_t& flagptr) {
 
 }
 
-//void toggleValue(const PointerInfo& entry) {
-//	uintptr_t addr = MemManager::Get().ResolveAddress(entry.name);
-//	if (entry.type == "bit" && entry.bitIndex >= 0) {
-//		toggleBit(addr, entry.bitIndex);
-//	} else {
-//		Write(addr, Read<bool>(addr) == 0 ? 1 : 0);
-//	}
-//
-//}
+/// <summary>
+/// for PointerInfo objects; handles both bits & non-bits
+/// </summary>
+/// <param name="entry">PointerInfo ref</param>
+void toggleValue(PointerInfo& entry) {
+
+	if (entry.addr == 0) {
+		std::cout << "pinfo passed to toggleval is null, returning" << "\n";
+		return;
+	}
+
+	uintptr_t addr = entry.addr;
+	if (entry.type == "bit" && entry.bitIndex >= 0) {
+		std::cout << "toggleval bit name: " << entry.name << "\n";
+		toggleBit(addr, entry.bitIndex);
+	} else {
+		std::cout << "write val \n";
+		Write(addr, Read<bool>(addr) == 0 ? 1 : 0);
+	}
+
+}
 

@@ -18,7 +18,9 @@ struct FlagInfo {
 std::vector<FlagInfo>& getFlags() {
 	static std::vector<FlagInfo> flags = {
 		{ "Invincibility", &gv.Invincible, ptrs.pNoDead },
-		{ "Unlimited Stamina", &gv.UnlimStamina, ptrs.pUnlimStamina },
+		{ "No damage", &gv.playerNoDmg, ptrs.pPlayerNoDmg},
+		{ "One punch man", &gv.oneHitKill, ptrs.pOnePunchMan},
+		{ "Unlimited Stamina",&gv.UnlimStamina, ptrs.pUnlimStamina },
 		{ "Unlimited FP", &gv.UnlimFP, ptrs.pUnlimFP },
 		{ "Disable Gravity", &gv.plyrGravDisable, ptrs.pPlayerGravDisable },
 		{ "Unlimited Consumables", &gv.unlimConsumables, ptrs.pUnlimConsumables },

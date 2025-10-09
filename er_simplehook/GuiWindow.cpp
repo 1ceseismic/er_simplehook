@@ -65,9 +65,7 @@ void GuiWindow::Update() {
 
 	const ImGuiWindowFlags windowflags =
 		ImGuiWindowFlags_NoTitleBar |
-		ImGuiWindowFlags_NoResize |
 		ImGuiWindowFlags_NoScrollbar |
-		ImGuiWindowFlags_NoScrollWithMouse |
 		ImGuiWindowFlags_NoSavedSettings;
 	ImGui::Begin(WINDOW_NAME, nullptr, windowflags);
 

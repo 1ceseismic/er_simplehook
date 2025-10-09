@@ -18,23 +18,23 @@ struct PointerInfo {
 	int bitIndex = -1;
 	uintptr_t addr = 0;
 };
-PointerInfo& GetPtrInfo(uintptr_t ptraddr);
 
 extern void Nop(BYTE* dst, unsigned int size);
 extern void Patch(BYTE* dst, BYTE* src, unsigned int size);
 extern void toggleBit(uintptr_t addr, int bitIndex);
 extern void SetBit(uintptr_t address, int bitIndex, bool enable);
 extern bool ReadBit(uintptr_t address, int bitIndex);
-extern void toggleFlag(uintptr_t& flagptr);
-extern bool ReadValue(const PointerInfo& entry);
-extern void WriteValue(const PointerInfo& entry, bool value);
+extern void toggleFlag(uintptr_t flagptr);
+extern void toggleValue(PointerInfo& entry);
+extern bool ReadValue(uintptr_t ptr);
+extern void WriteValue(PointerInfo& entry, bool value);
 
 template <typename T>
 inline T Read(uintptr_t address) {
 	__try {
 		return *(T*)(address);
 	} __except (EXCEPTION_EXECUTE_HANDLER) {
-		return T{};
+
 	}
 }
 
@@ -44,6 +44,7 @@ inline void Write(uintptr_t address, T value) {
 		*(T*)(address) = value;
 		return;
 	} __except (EXCEPTION_EXECUTE_HANDLER) {
+
 	}
 }
 
@@ -66,6 +67,7 @@ public:
 	uintptr_t ResolveStaticBase(const std::string& sb, uintptr_t* asPtr);
 	uintptr_t ResolveAddress(const std::string& name, uintptr_t* asPtr);
 	uintptr_t pToAddr(uintptr_t base, const std::vector<uint32_t>& offsets);
+	PointerInfo& GetPtrInfo(uintptr_t* ptraddr);
 
 	void CacheClear() { m_addrCache.clear(); }
 	bool Load(const std::string& filename);
@@ -73,8 +75,6 @@ public:
 	uintptr_t GetModuleBaseAddress() {
 		return m_moduleBase;
 	}
-
-	std::unordered_map<uintptr_t, PointerInfo> ptrInfos;
 
 private:
 	MemManager() = default;
@@ -87,5 +87,6 @@ private:
 	std::map<std::string, uintptr_t> m_addrCache;
 	std::map<std::string, uintptr_t> m_staticBases;
 	std::map<std::string, PointerInfo> m_pointers;
+	std::unordered_map<uintptr_t*, PointerInfo*> m_ptrToInfo;
 
 }; //MemManager

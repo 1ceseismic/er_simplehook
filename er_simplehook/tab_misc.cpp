@@ -16,19 +16,15 @@ void Misc::Draw() {
 	if (ImGui::Checkbox("pause game", &g_GameVars.isPaused)) {
 		uintptr_t flag = g_GameVars.m_ModuleBase + g_GameVars.offsets.ptr_PAUSE_GAME;
 		toggleFlag(flag);
-
 	}
 
-	if (ImGui::Checkbox("toggled player draw", &g_GameVars.drawPlayer)) {
-		uintptr_t flag = g_GameVars.m_ModuleBase + g_GameVars.offsets.ptr_togdraw;
-		toggleFlag(flag);
+	if (ImGui::Checkbox("toggle player draw", &g_GameVars.drawPlayer)) {
+		PointerInfo& flag = mem.GetPtrInfo(&g_GamePtrs.pDrawPlayer);
+		toggleValue(flag);
 	}
-
-
 
 	if (ImGui::Button("Kill player")) {
-
-		PointerInfo& flaginfo = GetPtrInfo(g_GamePtrs.pKillCharacter);
+		PointerInfo& flaginfo = mem.GetPtrInfo(&g_GamePtrs.pKillCharacter);
 		WriteValue(flaginfo, true);
 	}
 
@@ -38,4 +34,20 @@ void Misc::Draw() {
 	ImGui::SliderFloat("speed (global anim)", &animSpeedCached, 0.1f, 30.0f);
 	Write(g_GamePtrs.pAnimSpeed, animSpeedCached);
 
+
+	ImGui::Checkbox("CUSTOM FPS: ", &g_GameVars.b_FPS);
+	if (g_GameVars.b_FPS) {
+		ImGui::SameLine();
+		ImGui::SetNextItemWidth(50);
+		ImGui::InputFloat("##", &g_GameVars.f_FPS, 0, 999);
+		ImGui::SameLine();
+		if (ImGui::Button("+"))
+			g_GameVars.f_FPS = g_GameVars.f_FPS + 1;
+		ImGui::SameLine();
+		if (ImGui::Button("-"))
+			g_GameVars.f_FPS = g_GameVars.f_FPS - 1;
+		ImGui::SameLine();
+		if (ImGui::Button("RESET"))
+			g_GameVars.f_FPS = 60;
+	}
 }
