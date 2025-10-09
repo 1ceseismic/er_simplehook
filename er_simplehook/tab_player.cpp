@@ -12,28 +12,28 @@ GameVariables& gv = g_GameVars;
 struct FlagInfo {
 	const char* label;
 	bool* state_variable;
-	uintptr_t game_pointer;
+	uintptr_t* game_pointer;
 };
 
 std::vector<FlagInfo>& getFlags() {
 	static std::vector<FlagInfo> flags = {
-		{ "Invincibility", &gv.Invincible, ptrs.pNoDead },
-		{ "No damage", &gv.playerNoDmg, ptrs.pPlayerNoDmg},
-		{ "One punch man", &gv.oneHitKill, ptrs.pOnePunchMan},
-		{ "Unlimited Stamina",&gv.UnlimStamina, ptrs.pUnlimStamina },
-		{ "Unlimited FP", &gv.UnlimFP, ptrs.pUnlimFP },
-		{ "Disable Gravity", &gv.plyrGravDisable, ptrs.pPlayerGravDisable },
-		{ "Unlimited Consumables", &gv.unlimConsumables, ptrs.pUnlimConsumables },
-		{ "Invisible to AI", &gv.Invisibility, ptrs.pInvis },
-		{ "Force parry success", &gv.ForceParry, ptrs.pForceParry },
-		{ "Invincible Torrent", &gv.InvincibleHorse, ptrs.pNoDeadHorse }
+		{ "Invincibility", &gv.Invincible, &ptrs.pNoDead },
+		{ "No damage", &gv.playerNoDmg, &ptrs.pPlayerNoDmg},
+		{ "One punch man", &gv.oneHitKill, &ptrs.pOnePunchMan},
+		{ "Unlimited Stamina",&gv.UnlimStamina, &ptrs.pUnlimStamina },
+		{ "Unlimited FP", &gv.UnlimFP, &ptrs.pUnlimFP },
+		{ "Disable Gravity", &gv.plyrGravDisable, &ptrs.pPlayerGravDisable },
+		{ "Unlimited Consumables", &gv.unlimConsumables, &ptrs.pUnlimConsumables },
+		{ "Invisible to AI", &gv.Invisibility, &ptrs.pInvis },
+		{ "Force parry success", &gv.ForceParry, &ptrs.pForceParry },
+		{ "Invincible Torrent", &gv.InvincibleHorse, &ptrs.pNoDeadHorse }
 	};
 	return flags;
 }
 
-void CreateFlagCheckbox(const char* label, bool* v, uintptr_t& flagPtr) {
+void CreateFlagCheckbox(const char* label, bool* v, uintptr_t* flagPtr) {
 	if (ImGui::Checkbox(label, v)) {
-		toggleFlag(flagPtr);
+		toggleValue(flagPtr);
 	}
 }
 

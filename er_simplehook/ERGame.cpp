@@ -75,10 +75,10 @@ namespace ER
 		std::cout << "pOnePunchMan points to: 0x" << std::hex << g_GamePtrs.pOnePunchMan << std::endl;
 
 
-		std::cout << "fov read: " << Read<float_t>(g_GamePtrs.pLockCamParamData + 0x14) << "\n";
+		//std::cout << "fov read: " << Read<float_t>(g_GamePtrs.pLockCamParamData + 0x14) << "\n";
 
-		Write<float_t>(g_GamePtrs.pLockCamParamData + 0x14, 80.0f);
-		std::cout << "fov read AFTER WRITE: " << Read<float_t>(g_GamePtrs.pLockCamParamData + 0x14) << "\n";
+		//Write<float_t>(g_GamePtrs.pLockCamParamData + 0x14, 80.0f);
+		//std::cout << "fov read AFTER WRITE: " << Read<float_t>(g_GamePtrs.pLockCamParamData + 0x14) << "\n";
 
 	}
 

@@ -21,12 +21,12 @@ struct PointerInfo {
 
 extern void Nop(BYTE* dst, unsigned int size);
 extern void Patch(BYTE* dst, BYTE* src, unsigned int size);
-extern void toggleBit(uintptr_t addr, int bitIndex);
-extern void SetBit(uintptr_t address, int bitIndex, bool enable);
-extern bool ReadBit(uintptr_t address, int bitIndex);
-extern void toggleFlag(uintptr_t flagptr);
-extern void toggleValue(PointerInfo& entry);
-extern bool ReadValue(uintptr_t ptr);
+extern void toggleBit(uintptr_t* addr, int bitIndex);
+extern void SetBit(uintptr_t* address, int bitIndex, bool enable);
+extern bool ReadBit(uintptr_t* address, int bitIndex);
+extern void toggleFlag(uintptr_t* flagptr);
+extern void toggleValue(uintptr_t* entry);
+extern bool ReadValue(uintptr_t* ptr);
 extern void WriteValue(PointerInfo& entry, bool value);
 
 template <typename T>
