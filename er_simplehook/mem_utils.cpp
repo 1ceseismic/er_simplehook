@@ -8,15 +8,13 @@
 extern "C" IMAGE_DOS_HEADER __ImageBase;
 using json = nlohmann::json;
 
-PointerInfo& MemManager::GetPtrInfo(uintptr_t* ptraddr) {
-	if (ptraddr == nullptr || !ptraddr || ptraddr == NULL) {
-		std::cout << "ptraddr given to getptrinfo  was NULLPTR\n";
-	} else {
-		std::cout << "dereffed ptraddr passed to getptrinfo: " << *ptraddr << "\n";
-	}
+PointerInfo* MemManager::GetPtrInfo(uintptr_t* ptraddr) {
 	auto it = m_ptrToInfo.find(ptraddr);
-	if (it == m_ptrToInfo.end()) std::cout << "ptr passed to getptrinfo not in map\n";
-	return *it->second;
+	if (it == m_ptrToInfo.end()) {
+		std::cout << "ptr passed to getptrinfo not in map: " << ptraddr << "\n";
+		return nullptr; // Return nullptr on failure
+	}
+	return it->second;
 }
 
 uintptr_t MemManager::ResolveStaticBase(const std::string& sb_name, uintptr_t* asPtr) {
@@ -74,6 +72,7 @@ uintptr_t MemManager::ResolveAddress(const std::string& name, uintptr_t* asPtr) 
 
 	if (asPtr != nullptr) {
 		*asPtr = current_address;
+		std::cout << "INSERTING key for '" << name << "': " << asPtr << std::endl;
 		m_ptrToInfo[asPtr] = &info;
 	}
 
@@ -132,41 +131,6 @@ bool MemManager::Load(const std::string& filename) {
 	return true;
 }
 
-bool ReadValue(uintptr_t* ptr) {
-	PointerInfo& entry = mem.GetPtrInfo(ptr);
-
-	if (entry.addr == 0) std::cout << "ptr in readvalue has null .addr (0) \n";
-	uintptr_t* addr = &entry.addr;
-
-	if (entry.type == "bit" && entry.bitIndex >= 0) {
-		return ReadBit(addr, entry.bitIndex);
-	} else if (entry.type == "byte") {
-		return Read<uint8_t>(*addr);
-	} else if (entry.type == "int") {
-		return Read<uint32_t>(*addr);
-	} else if (entry.type == "float") {
-		return Read<float_t>(*addr);
-	}
-	return false;
-}
-
-void WriteValue(PointerInfo& entry, bool value) {
-	std::cout << "entry name writevalue: " << entry.name << "\n";
-	std::cout << "entry addr: " << std::hex << entry.addr << "\n";
-	std::cout << "entry bitIndex: " << std::hex << entry.bitIndex << "\n";
-
-	if (entry.type == "bit" && entry.bitIndex >= 0) {
-		SetBit(&entry.addr, entry.bitIndex, value);
-	} else if (entry.type == "byte") {
-		Write<uint8_t>(entry.addr, value ? 1 : 0);
-	} else if (entry.type == "int") {
-		Write<uint32_t>(entry.addr, value);
-	} else if (entry.type == "float") {
-		Write<float_t>(entry.addr, value);
-	} else {
-		std::cout << "type passed to writeValue doesnt exist\n";
-	}
-}
 
 
 void Nop(BYTE* dst, unsigned int size) {
@@ -190,32 +154,32 @@ void Patch(BYTE* dst, BYTE* src, unsigned int size) {
 /// </summary>
 /// <param name="addr"></param>
 /// <param name="bitIndex"></param>
-void toggleBit(uintptr_t* addr, int bitIndex) {
+void toggleBit(uintptr_t addr, int bitIndex) {
 	std::cout << "togling at addr: " << addr << " bit index: " << bitIndex << "\n";
 	__try {
-		uint8_t value = *(uint8_t*)*addr;
+		uint8_t value = *(uint8_t*)addr;
 		value ^= (1 << bitIndex); //xor toggle
-		*(uint8_t*)*addr = value;
+		*(uint8_t*)addr = value;
 	} __except (EXCEPTION_EXECUTE_HANDLER) {
 		return;
 	}
 }
 
-void SetBit(uintptr_t* address, int bitIndex, bool enable) {
-	std::cout << "setting bit at 0x" << *address << " bitindex: " << bitIndex << '\n';
+void SetBit(uintptr_t address, int bitIndex, bool enable) {
+	std::cout << "setting bit at 0x" << address << " bitindex: " << bitIndex << '\n';
 	__try {
-		uint8_t value = *(uint8_t*)*address;
+		uint8_t value = *(uint8_t*)address;
 		if (enable)
 			value |= (1 << bitIndex);   // set bit
 		else
 			value &= ~(1 << bitIndex);  // clear bit
-		*(uint8_t*)*address = value;
+		*(uint8_t*)address = value;
 	} __except (EXCEPTION_EXECUTE_HANDLER) {}
 }
 
-bool ReadBit(uintptr_t* address, int bitIndex) {
+bool ReadBit(uintptr_t address, int bitIndex) {
 	__try {
-		uint8_t value = *(uint8_t*)*address;
+		uint8_t value = *(uint8_t*)address;
 		return (value & (1 << bitIndex)) != 0;
 	} __except (EXCEPTION_EXECUTE_HANDLER) {
 		return false;
@@ -226,17 +190,13 @@ bool ReadBit(uintptr_t* address, int bitIndex) {
 /// im lazy so this is for uintptr_t type
 /// </summary>
 /// <param name="flagptr"></param>
-void toggleFlag(uintptr_t* flagptr) {
+void toggleFlag(uintptr_t flagptr) {
 	if (!flagptr) {
 		std::cout << "flag passed to toggleFlag is null, returning \n";
 		return;
 	}
-
-	std::cout << "toggleflag passed flagptr: " << flagptr << "\n";
-	bool newFlagState = Read<bool>(*flagptr) == 0 ? 1 : 0;
-	std::cout << "new flag val: " << newFlagState << "\n";
-	Write(*flagptr, newFlagState);
-	std::cout << "read flag post-write: " << Read<bool>(*flagptr) << "\n";
+	Write(flagptr, !Read<bool>(flagptr));
+	std::cout << "read flag post-write: " << Read<bool>(flagptr) << "\n";
 
 }
 
@@ -245,27 +205,63 @@ void toggleFlag(uintptr_t* flagptr) {
 /// </summary>
 /// <param name="entry">PointerInfo ref</param>
 void toggleValue(uintptr_t* entry_ptr) {
-	if (entry_ptr == nullptr) {
-		std::cout << "pinfo passed to toggleval is null, returning" << "\n";
-		return;
-	}
-	std::cout << "ptr passed to togglevalue: " << *entry_ptr << "\n";
+	if (entry_ptr == nullptr || *entry_ptr == 0) return;
 
-	PointerInfo& entry = MemManager::Get().GetPtrInfo(entry_ptr);
-	uintptr_t* addr = &entry.addr;
+	PointerInfo* entry = MemManager::Get().GetPtrInfo(entry_ptr);
 
-	if (addr == 0) {
-		std::cout << "pinfo passed to toggleval is null, returning" << "\n";
-		return;
-	}
-
-	if (entry.type == "bit" && entry.bitIndex >= 0) {
-		std::cout << "toggleval bit name: " << entry.name << "\n";
-		toggleBit(addr, entry.bitIndex);
+	if (entry != nullptr) {
+		uintptr_t addr = entry->addr;
+		if (entry->type == "bit" && entry->bitIndex >= 0) {
+			std::cout << "toggleValue bit name: " << entry->name << "\n";
+			toggleBit(addr, entry->bitIndex);
+		} else {
+			std::cout << "write val \n";
+			Write(addr, Read<bool>(addr) == 0 ? 1 : 0);
+		}
 	} else {
-		std::cout << "write val \n";
-		Write(*addr, Read<bool>(*addr) == 0 ? 1 : 0);
+		std::cout << "toggling unregistered pointer as bool\n";
+		//Write(*entry_ptr, !Read<bool>(*entry_ptr));
+		toggleFlag(*entry_ptr);
 	}
 
 }
 
+bool ReadValue(uintptr_t* ptr) {
+	PointerInfo* entry = mem.GetPtrInfo(ptr);
+	if (entry == nullptr) {
+		std::cout << "ptr in readvalue has null .addr (0) \n";
+		return false;
+	}
+	uintptr_t addr = entry->addr;
+	std::string& type = entry->type;
+
+	if (type == "bit" && entry->bitIndex >= 0) {
+		return ReadBit(addr, entry->bitIndex);
+	} else if (type == "byte") {
+		return Read<uint8_t>(addr);
+	} else if (type == "int") {
+		return Read<uint32_t>(addr);
+	} else if (type == "float") {
+		return Read<float_t>(addr);
+	}
+	return false;
+}
+
+void WriteValue(PointerInfo& entry, bool value) {
+
+	std::cout << "entry name writevalue: " << entry.name << "\n";
+	std::cout << "entry addr: " << std::hex << entry.addr << "\n";
+	std::cout << "entry bitIndex: " << std::hex << entry.bitIndex << "\n";
+
+	if (entry.type == "bit" && entry.bitIndex >= 0) {
+		SetBit(entry.addr, entry.bitIndex, value);
+	} else if (entry.type == "byte") {
+		Write<uint8_t>(entry.addr, value ? 1 : 0);
+	} else if (entry.type == "int") {
+		Write<uint32_t>(entry.addr, value);
+	} else if (entry.type == "float") {
+		Write<float_t>(entry.addr, value);
+	} else {
+		std::cout << "type passed to writeValue doesnt exist\n";
+	}
+}

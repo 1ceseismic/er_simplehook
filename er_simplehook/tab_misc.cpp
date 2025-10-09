@@ -13,30 +13,32 @@ void Misc::Draw() {
 	ImGui::Separator();
 	ImGui::Spacing();
 
-	if (ImGui::Checkbox("pause game", &g_GameVars.isPaused)) {
-		uintptr_t flag = g_GameVars.m_ModuleBase + g_GameVars.offsets.ptr_PAUSE_GAME;
-		toggleFlag(&flag);
-	}
 
-	if (ImGui::Checkbox("Disable AI", &g_GameVars.disableAI)) {
-		uintptr_t flag = g_GameVars.m_ModuleBase + g_GameVars.offsets.ptr_NO_UPDATE_AI;
-		toggleFlag(&flag);
-	}
+	if (ImGui::BeginTable("flags_grid", 3)) {
+		ImGui::TableNextColumn();
 
-	if (ImGui::Checkbox("toggle player draw", &g_GameVars.drawPlayer)) {
-		//PointerInfo& flag = mem.GetPtrInfo(&g_GamePtrs.pDrawPlayer);
-		toggleValue(&g_GamePtrs.pDrawPlayer);
-	}
+		if (ImGui::Checkbox("pause game", &g_GameVars.isPaused)) {
+			uintptr_t flag = g_GameVars.m_ModuleBase + g_GameVars.offsets.ptr_PAUSE_GAME;
+			toggleValue(&flag);
+		}
 
-	if (ImGui::Checkbox("Invincibility", &g_GameVars.Invincible)) {
-		//PointerInfo& flag = mem.GetPtrInfo(&g_GamePtrs.pDrawPlayer);
-		toggleValue(&g_GamePtrs.pNoDead);
-	}
+		if (ImGui::Checkbox("Disable AI", &g_GameVars.disableAI)) {
+			uintptr_t flag = g_GameVars.m_ModuleBase + g_GameVars.offsets.ptr_NO_UPDATE_AI;
+			toggleValue(&flag);
+		}
 
+		if (ImGui::Checkbox("toggle player draw", &g_GameVars.drawPlayer)) {
+			toggleValue(&g_GamePtrs.pDrawPlayer);
+		}
 
-	if (ImGui::Button("Kill player")) {
-		PointerInfo& flaginfo = mem.GetPtrInfo(&g_GamePtrs.pKillCharacter);
-		WriteValue(flaginfo, true);
+		ImGui::TableNextColumn();
+
+		if (ImGui::Button("Kill player")) {
+			PointerInfo* flaginfo = mem.GetPtrInfo(&g_GamePtrs.pKillCharacter);
+			WriteValue(*flaginfo, true);
+		}
+
+		ImGui::EndTable();
 	}
 
 

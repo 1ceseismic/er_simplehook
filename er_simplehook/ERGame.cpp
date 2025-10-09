@@ -76,14 +76,13 @@ namespace ER
 
 
 		//std::cout << "fov read: " << Read<float_t>(g_GamePtrs.pLockCamParamData + 0x14) << "\n";
-
 		//Write<float_t>(g_GamePtrs.pLockCamParamData + 0x14, 80.0f);
 		//std::cout << "fov read AFTER WRITE: " << Read<float_t>(g_GamePtrs.pLockCamParamData + 0x14) << "\n";
 
 	}
 
 	void ERGame::Update() {
-		updateFPS();
+		//updateFPS();
 		UpdateGPlayerPos();
 		g_GameVars.currentHP = Read<uint32_t>(g_GamePtrs.pPlayerHP);
 		g_GameVars.maxHP = Read<uint32_t>(g_GamePtrs.pPlayerMaxHP);
@@ -103,7 +102,8 @@ namespace ER
 		g_GameVars.ForceParry = Read<bool>(g_GamePtrs.pForceParry);
 		g_GameVars.animPlayer = Read<bool>(g_GamePtrs.pAnimation);
 		g_GameVars.drawPlayer = Read<bool>(g_GamePtrs.pDrawPlayer);
-		g_GameVars.playerNoDmg = Read<bool>(g_GamePtrs.pPlayerNoDmg);
+		g_GameVars.playerNoDmg = ReadValue(&g_GamePtrs.pPlayerNoDmg);
+
 	}
 
 	void ERGame::UpdateGPlayerPos() {
@@ -150,9 +150,9 @@ namespace ER
 
 	void ERGame::updateFPS() {
 		if (g_GameVars.c_FPS != g_GameVars.f_FPS) {
-
+			return;
 		}
-
+		return;
 
 	}
 }
