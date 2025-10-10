@@ -31,8 +31,7 @@ namespace ER
 		mem.ResolveStaticBase("CSFlipper", &g_GamePtrs.pCSFlipper);
 		mem.ResolveStaticBase("NetManImp", &g_GamePtrs.pNetManImp);
 		mem.ResolveAddress("PlayerTransformComponent", &g_GamePtrs.pPlayerTransform);
-		g_GamePtrs.pCharData = (pChrData*)mem.ResolveAddress("PlayerStatsComponent", nullptr);
-
+		mem.ResolveAddress("PlayerTransformComponent", &g_GamePtrs.pPlayerTransform);
 		mem.ResolveAddress("PlayerHP", &g_GamePtrs.pPlayerHP);
 		mem.ResolveAddress("PlayerMaxHP", &g_GamePtrs.pPlayerMaxHP);
 		mem.ResolveAddress("PlayerGravity", &g_GamePtrs.pPlayerGravDisable);
@@ -42,6 +41,7 @@ namespace ER
 		mem.ResolveAddress("ToggleDraw", &g_GamePtrs.pDrawPlayer);
 		mem.ResolveAddress("PlayerNoDamage", &g_GamePtrs.pPlayerNoDmg);
 
+		g_GamePtrs.pCharData = (pChrData*)mem.ResolveAddress("PlayerStatsComponent", nullptr);
 		g_GamePtrs.pUnlimConsumables = (uintptr_t)(base + g_GameVars.offsets.ptr_UNLIM_CONSUME);
 		g_GamePtrs.pNoDead = (uintptr_t)(base + g_GameVars.offsets.ptr_NO_DEAD);
 		g_GamePtrs.pOnePunchMan = (uintptr_t)(base + g_GameVars.offsets.ptr_ONEHITKILL);
@@ -70,25 +70,52 @@ namespace ER
 		std::cout << "pYGlobal points to: 0x" << std::hex << g_GamePtrs.pYGlobal << std::endl;
 		std::cout << "pZGlobal points to: 0x" << std::hex << g_GamePtrs.pZGlobal << std::endl;
 
-		std::cout << "pUnlimConsumables points to: 0x" << std::hex << g_GamePtrs.pUnlimConsumables << std::endl;
-		std::cout << "pLockCamParam points to: 0x" << std::hex << g_GamePtrs.pLockCamParam << std::endl;
-		std::cout << "pOnePunchMan points to: 0x" << std::hex << g_GamePtrs.pOnePunchMan << std::endl;
+		std::cout << "pUnlimConsumables points to: " << std::hex << g_GamePtrs.pUnlimConsumables << std::endl;
+		std::cout << "pLockCamParam points to: " << std::hex << g_GamePtrs.pLockCamParam << std::endl;
+		std::cout << "pLockCamParamDATA points to: " << std::hex << g_GamePtrs.pLockCamParamData << std::endl;
+
+		std::cout << "pOnePunchMan points to: " << std::hex << g_GamePtrs.pOnePunchMan << std::endl;
+		std::cout << "pForceParry points to: " << std::hex << g_GamePtrs.pForceParry << std::endl;
+		std::cout << "ptr_RUNE_LOSS points to: " << std::hex << g_GameVars.m_ModuleBase + g_GameVars.offsets.ptr_RUNE_LOSS << std::endl;
 
 
 		//std::cout << "fov read: " << Read<float_t>(g_GamePtrs.pLockCamParamData + 0x14) << "\n";
 		//Write<float_t>(g_GamePtrs.pLockCamParamData + 0x14, 80.0f);
 		//std::cout << "fov read AFTER WRITE: " << Read<float_t>(g_GamePtrs.pLockCamParamData + 0x14) << "\n";
+		//std::vector<int> lockcamparam_sig = {
+		//	0xD0, 0x62, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+		//	0x01, 0x00, 0xA6, 0x00, 0x00, 0x00, 0x00, 0x00,
+		//	0xD0, 0x62, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+		//	0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+		//	0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+		//	0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x85, 0x07,
+		//	0x00, 0xD0, 0x0F, 0x00, 0x00, 0x00, 0x00, 0x00,
+		//	0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00
+		//};
+
+		//uintptr_t lcp = mem.AOBScan(lockcamparam_sig);
+		//std::cout << "lcp: " << lcp << "\n";
+
+	//	std::vector<int> rune_loss = {
+	//0x48, 0x8B, 0xD3, 0xE8, -1, -1, -1, -1, 0x48, 0x8B, 0x5C, 0x24,
+	//0x20, 0x32, 0xC0, 0x48, 0x83, 0xC4, 0x28, 0xC3
+	//	};
+	//	uintptr_t rlp = mem.FindSignature(base, mem.getModuleSize(), rune_loss);
+
+	//	std::cout << "lcp: " << rlp << "\n";
 
 	}
 
 	void ERGame::Update() {
 		//updateFPS();
+
 		UpdateGPlayerPos();
 		g_GameVars.currentHP = Read<uint32_t>(g_GamePtrs.pPlayerHP);
 		g_GameVars.maxHP = Read<uint32_t>(g_GamePtrs.pPlayerMaxHP);
 		g_GameVars.animSpeed = Read<float>(g_GamePtrs.pAnimSpeed);
 
 		g_GameVars.isPaused = Read<bool>(g_GameVars.m_ModuleBase + g_GameVars.offsets.ptr_PAUSE_GAME);
+		//g_GameVars.RuneLossDisabled = Read<bool>(g_GameVars.m_ModuleBase + g_GameVars.offsets.ptr_RUNE_LOSS);
 		g_GameVars.infjump = Read <bool>(g_GameVars.m_ModuleBase + g_GameVars.offsets.ptr_INFJUMP);
 
 		g_GameVars.plyrGravDisable = Read<bool>(g_GamePtrs.pPlayerGravDisable);

@@ -31,6 +31,7 @@ struct Offsets {
 	int ptr_SET_FPS = 0x0DFA6C2;
 	int ptr_UNLOCK_FPS = 0x1958797;
 	int ptr_PAUSE_GAME = 0xAF84B4;
+	int ptr_RUNE_LOSS = 0x59502E;
 	int ptr_INFJUMP = 0x4105B1;
 
 	//chracter debug falgs
@@ -41,7 +42,7 @@ struct Offsets {
 	int ptr_UNLIM_STAMINA = ptr_CHR_DEBUG_FLAGS + 4;
 	int ptr_UNLIM_FP = ptr_CHR_DEBUG_FLAGS + 5;
 	int ptr_INVISIBLE = ptr_CHR_DEBUG_FLAGS + 8;
-	int ptr_FORCE_PARRY = ptr_CHR_DEBUG_FLAGS + 13;
+	int ptr_FORCE_PARRY = ptr_CHR_DEBUG_FLAGS + 19;
 	int ptr_NO_UPDATE_AI = ptr_CHR_DEBUG_FLAGS + 15;
 
 };
@@ -215,6 +216,7 @@ struct GameVariables {
 	bool Invisibility = false;
 	bool ForceParry = false;
 	bool isPaused = false;
+	bool RuneLossDisabled = false;
 	bool infjump = false;
 	bool drawPlayer = true;
 	float animSpeed = 1.0f;
@@ -228,6 +230,9 @@ struct GameVariables {
 	bool b_FPS = false;
 	float f_FPS = 60;
 	int c_FPS = 60;
+
+	static MemoryPatch g_runeLossPatch;
+
 
 	Vector3 playerGPos{};
 	Vector3 playerLPos{};

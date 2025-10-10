@@ -65,6 +65,7 @@ void Player::Draw() {
 
 	ImGui::Text("current hp: %u", gv.currentHP);
 	ImGui::Text("max hp: %u", gv.maxHP);
+	ImGui::Text("current animation ID: %u", gv.animPlayer);
 	ImGui::Separator();
 
 	ImGui::Text("player x %f: ", gv.playerGPos.x);

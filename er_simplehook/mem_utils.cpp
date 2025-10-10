@@ -12,7 +12,7 @@ PointerInfo* MemManager::GetPtrInfo(uintptr_t* ptraddr) {
 	auto it = m_ptrToInfo.find(ptraddr);
 	if (it == m_ptrToInfo.end()) {
 		std::cout << "ptr passed to getptrinfo not in map: " << ptraddr << "\n";
-		return nullptr; // Return nullptr on failure
+		return nullptr;
 	}
 	return it->second;
 }
@@ -30,7 +30,7 @@ uintptr_t MemManager::ResolveAddress(const std::string& name, uintptr_t* asPtr) 
 	}
 	const auto& final_pointer_info = m_pointers.at(name);
 
-	// Build the full chain of base names until we hit a static base
+	//build the full chain of base names until a static base
 	std::vector<std::string> base_chain;
 	std::string current_base = final_pointer_info.base;
 	while (m_pointers.count(current_base)) {
@@ -39,23 +39,18 @@ uintptr_t MemManager::ResolveAddress(const std::string& name, uintptr_t* asPtr) 
 	}
 	base_chain.insert(base_chain.begin(), current_base);
 
-	// 1. Check if the chain is empty or if its FIRST element is not a static base.
 	if (base_chain.empty() || !m_staticBases.count(base_chain.front())) {
 		std::cerr << "Pointer chain for '" << name << "' does not start from a known static base." << std::endl;
 		return 0;
 	}
 
-	// 2. Get the static base name from the front of the chain.
 	const std::string static_base_name = base_chain.front();
-	// Remove it from the chain since we're about to process it.
 	base_chain.erase(base_chain.begin());
 
-	// 3. Start traversal from the static base address.
 	uintptr_t current_address = Read<uintptr_t>(m_moduleBase + m_staticBases.at(static_base_name));
 	if (current_address == 0) return 0;
 
-	// 4. Walk the rest of the intermediate chains (e.g., LocalPlayer, PlayerStatsComponent).
-	//    The static base is already handled, so we just loop through what's left.
+	//walk rest of intermediate chains
 	for (const auto& base_name : base_chain) {
 		const auto& info = m_pointers.at(base_name);
 		for (const auto& offset : info.offsets) {
@@ -82,7 +77,7 @@ uintptr_t MemManager::ResolveAddress(const std::string& name, uintptr_t* asPtr) 
 uintptr_t MemManager::pToAddr(uintptr_t base, const std::vector<uint32_t>& offsets) {
 	uintptr_t addr = base;
 	for (size_t i = 0; i < offsets.size() - 1; ++i) {
-		addr = Read<uintptr_t>(addr + offsets[i]);  // safe read wrapper
+		addr = Read<uintptr_t>(addr + offsets[i]);
 		if (!addr) break;
 	}
 	addr += offsets.back();
@@ -215,7 +210,7 @@ void toggleValue(uintptr_t* entry_ptr) {
 			std::cout << "toggleValue bit name: " << entry->name << "\n";
 			toggleBit(addr, entry->bitIndex);
 		} else {
-			std::cout << "write val \n";
+			std::cout << "toggleValue: Write val (non-bit)\n";
 			Write(addr, Read<bool>(addr) == 0 ? 1 : 0);
 		}
 	} else {
@@ -264,4 +259,29 @@ void WriteValue(PointerInfo& entry, bool value) {
 	} else {
 		std::cout << "type passed to writeValue doesnt exist\n";
 	}
+}
+
+
+uintptr_t MemManager::FindSignature(uintptr_t startAddress, size_t scanSize, const std::vector<int>& signature) {
+	if (signature.empty()) {
+		return 0;
+	}
+
+	const size_t sigSize = signature.size();
+	const BYTE* scanBytes = reinterpret_cast<const BYTE*>(startAddress);
+
+	for (size_t i = 0; i < scanSize - sigSize; ++i) {
+		bool found = true;
+		for (size_t j = 0; j < sigSize; ++j) {
+			// -1 acts as a wildcard (like 'xx' or '??' in CE)
+			if (signature[j] != -1 && scanBytes[i + j] != signature[j]) {
+				found = false;
+				break;
+			}
+		}
+		if (found) {
+			return startAddress + i;
+		}
+	}
+	return 0; // Return 0 (nullptr) if not found
 }

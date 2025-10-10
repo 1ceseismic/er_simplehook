@@ -38,6 +38,15 @@ inline T Read(uintptr_t address) {
 	}
 }
 
+//void ReadBytes(uintptr_t address, BYTE* buffer, unsigned int size) {
+//	for (unsigned int i = 0; i < size; ++i) {
+//		// Read one byte at a time from memory and place it in our buffer
+//		// The address is incremented by 'i' for each byte.
+//		buffer[i] = Read<BYTE>(address + i);
+//	}
+//}
+
+
 template <typename T>
 inline void Write(uintptr_t address, T value) {
 	__try {
@@ -59,6 +68,7 @@ public:
 	}
 
 	void Attach(HMODULE module) {
+		m_processHandle = module;
 		m_moduleBase = reinterpret_cast<uintptr_t>(module);
 		std::cout << "Base attached: 0x" << std::hex << m_moduleBase << "\n";
 	}
@@ -68,12 +78,17 @@ public:
 	uintptr_t ResolveAddress(const std::string& name, uintptr_t* asPtr);
 	uintptr_t pToAddr(uintptr_t base, const std::vector<uint32_t>& offsets);
 	PointerInfo* GetPtrInfo(uintptr_t* ptraddr);
+	uintptr_t FindSignature(uintptr_t startAddress, size_t scanSize, const std::vector<int>& signature);
 
 	void CacheClear() { m_addrCache.clear(); }
 	bool Load(const std::string& filename);
 
 	uintptr_t GetModuleBaseAddress() {
 		return m_moduleBase;
+	}
+
+	size_t getModuleSize() {
+		return m_moduleSize;
 	}
 
 private:
@@ -83,10 +98,54 @@ private:
 	static MemManager instance;
 	HMODULE m_processHandle = NULL;
 	uintptr_t m_moduleBase = 0;
-
+	size_t m_moduleSize = 0;
 	std::map<std::string, uintptr_t> m_addrCache;
 	std::map<std::string, uintptr_t> m_staticBases;
 	std::map<std::string, PointerInfo> m_pointers;
 	std::unordered_map<uintptr_t*, PointerInfo*> m_ptrToInfo;
 
 }; //MemManager
+
+struct MemoryPatch {
+private:
+	uintptr_t m_address = 0;
+	std::vector<BYTE> m_originalBytes;
+	std::vector<BYTE> m_patchedBytes;
+	bool m_bIsPatched = false;
+
+public:
+	/// <summary>
+	/// Prepares the patch by reading the original bytes from memory.
+	/// </summary>
+	/// <param name="address">The memory address to be patched.</param>
+	/// <param name="patchBytes">The new bytes to write for the patch.</param>
+	/// <returns>True if initialization was successful.</returns>
+	bool Initialize(uintptr_t address, const std::vector<BYTE>& patchBytes) {
+		if (!address) return false;
+
+		m_address = address;
+		m_patchedBytes = patchBytes;
+		m_originalBytes.resize(patchBytes.size());
+
+		for (size_t i = 0; i < m_originalBytes.size(); ++i) {
+			m_originalBytes[i] = Read<BYTE>(m_address + i);
+		}
+		return true;
+	}
+
+	/// <summary>
+	/// Toggles the patch on or off based on the provided boolean state.
+	/// </summary>
+	/// <param name="enable">True to enable the patch, false to disable.</param>
+	void Toggle(bool enable) {
+		if (!m_address) return;
+
+		if (enable && !m_bIsPatched) {
+			Patch((BYTE*)m_address, m_patchedBytes.data(), m_patchedBytes.size());
+			m_bIsPatched = true;
+		} else if (!enable && m_bIsPatched) {
+			Patch((BYTE*)m_address, m_originalBytes.data(), m_originalBytes.size());
+			m_bIsPatched = false;
+		}
+	}
+};

@@ -22,6 +22,9 @@ void Misc::Draw() {
 			toggleValue(&flag);
 		}
 
+
+		ImGui::Checkbox("Disable Rune Loss", &g_GameVars.RuneLossDisabled);
+
 		if (ImGui::Checkbox("Disable AI", &g_GameVars.disableAI)) {
 			uintptr_t flag = g_GameVars.m_ModuleBase + g_GameVars.offsets.ptr_NO_UPDATE_AI;
 			toggleValue(&flag);
@@ -46,6 +49,11 @@ void Misc::Draw() {
 	animSpeedCached = Read<float>(g_GamePtrs.pAnimSpeed);
 	ImGui::SliderFloat("speed (global anim)", &animSpeedCached, 0.1f, 30.0f);
 	Write(g_GamePtrs.pAnimSpeed, animSpeedCached);
+
+	static float camFovYCached = 48.0f;
+	camFovYCached = Read<float>(g_GamePtrs.pLockCamParamData + 0x14);
+	ImGui::SliderFloat("camfovY ", &camFovYCached, 1.0f, 200.0f);
+	Write(g_GamePtrs.pLockCamParamData + 0x14, camFovYCached);
 
 
 	ImGui::Checkbox("CUSTOM FPS: ", &g_GameVars.b_FPS);
