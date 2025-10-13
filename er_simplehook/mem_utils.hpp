@@ -71,7 +71,6 @@ public:
 		m_moduleHandle = module;
 		m_moduleBase = reinterpret_cast<uintptr_t>(module);
 		m_moduleSize = moduleSize;
-		std::cout << "Base attached: 0x" << std::hex << m_moduleBase << "\n";
 	}
 
 
@@ -123,7 +122,7 @@ public:
 	/// <returns>True if initialization was successful.</returns>
 	bool Initialize(uintptr_t address, const std::vector<BYTE>& patchBytes) {
 		if (!address || m_bIsPatched) return false; //dont re-init while still patched
-		std::cout << "patch initialised with address: " << address << "\n";
+		std::cout << "patch initialised with address: " << address << std::endl;
 		m_address = address;
 		m_patchedBytes = patchBytes;
 		m_originalBytes.resize(patchBytes.size());
@@ -141,7 +140,7 @@ public:
 	void Toggle(bool enable) {
 
 		if (!m_address) { std::cout << "m_address: " << m_address << " is null\n"; return; }
-		std::cout << "patch toggled to: " << enable << "\n";
+		std::cout << "patch toggled to: " << enable << std::endl;
 		if (enable && !m_bIsPatched) {
 			Patch((BYTE*)m_address, m_patchedBytes.data(), (unsigned int)m_patchedBytes.size());
 			m_bIsPatched = true;

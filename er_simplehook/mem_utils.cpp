@@ -11,7 +11,7 @@ using json = nlohmann::json;
 PointerInfo* MemManager::GetPtrInfo(uintptr_t* ptraddr) {
 	auto it = m_ptrToInfo.find(ptraddr);
 	if (it == m_ptrToInfo.end()) {
-		std::cout << "ptr passed to getptrinfo not in map: " << ptraddr << "\n";
+		std::cout << "ptr passed to getptrinfo not in map: " << ptraddr << std::endl;
 		return nullptr;
 	}
 	return it->second;
@@ -106,7 +106,7 @@ bool MemManager::Load(const std::string& filename) {
 
 	auto full = std::filesystem::path(path).parent_path() / filename;
 	std::ifstream file(full);
-	std::cout << "loaded address config from: " << full << "\n";
+	std::cout << "loaded address config from: " << full << std::endl;
 
 	try {
 		json data = json::parse(file);
@@ -150,7 +150,7 @@ void Patch(BYTE* dst, BYTE* src, unsigned int size) {
 /// <param name="addr"></param>
 /// <param name="bitIndex"></param>
 void toggleBit(uintptr_t addr, int bitIndex) {
-	std::cout << "togling at addr: " << addr << " bit index: " << bitIndex << "\n";
+	std::cout << "togling at addr: " << addr << " bit index: " << bitIndex << std::endl;
 	__try {
 		uint8_t value = *(uint8_t*)addr;
 		value ^= (1 << bitIndex); //xor toggle
@@ -161,7 +161,7 @@ void toggleBit(uintptr_t addr, int bitIndex) {
 }
 
 void SetBit(uintptr_t address, int bitIndex, bool enable) {
-	std::cout << "setting bit at 0x" << address << " bitindex: " << bitIndex << '\n';
+	std::cout << "setting bit at 0x" << address << " bitindex: " << bitIndex << std::endl;
 	__try {
 		uint8_t value = *(uint8_t*)address;
 		if (enable)
@@ -187,11 +187,11 @@ bool ReadBit(uintptr_t address, int bitIndex) {
 /// <param name="flagptr"></param>
 void toggleFlag(uintptr_t flagptr) {
 	if (!flagptr) {
-		std::cout << "flag passed to toggleFlag is null, returning \n";
+		std::cout << "flag passed to toggleFlag is null, returning" << std::endl;
 		return;
 	}
 	Write(flagptr, !Read<bool>(flagptr));
-	std::cout << "read flag post-write: " << Read<bool>(flagptr) << "\n";
+	std::cout << "read flag post-write: " << Read<bool>(flagptr) << std::endl;
 
 }
 
@@ -207,14 +207,14 @@ void toggleValue(uintptr_t* entry_ptr) {
 	if (entry != nullptr) {
 		uintptr_t addr = entry->addr;
 		if (entry->type == "bit" && entry->bitIndex >= 0) {
-			std::cout << "toggleValue bit name: " << entry->name << "\n";
+			std::cout << "toggleValue bit name: " << entry->name << std::endl;
 			toggleBit(addr, entry->bitIndex);
 		} else {
-			std::cout << "toggleValue: Write val (non-bit)\n";
+			std::cout << "toggleValue: Write val (non-bit)" << std::endl;
 			Write(addr, Read<bool>(addr) == 0 ? 1 : 0);
 		}
 	} else {
-		std::cout << "toggling unregistered pointer as bool\n";
+		std::cout << "toggling unregistered pointer as bool" << std::endl;;
 		//Write(*entry_ptr, !Read<bool>(*entry_ptr));
 		toggleFlag(*entry_ptr);
 	}
@@ -224,7 +224,7 @@ void toggleValue(uintptr_t* entry_ptr) {
 bool ReadValue(uintptr_t* ptr) {
 	PointerInfo* entry = mem.GetPtrInfo(ptr);
 	if (entry == nullptr) {
-		std::cout << "ptr in readvalue has null .addr (0) \n";
+		std::cout << "ptr in readvalue has null .addr (0) " << std::endl;
 		return false;
 	}
 	uintptr_t addr = entry->addr;
@@ -244,9 +244,9 @@ bool ReadValue(uintptr_t* ptr) {
 
 void WriteValue(PointerInfo& entry, uint64_t value) {
 
-	std::cout << "entry name writevalue: " << entry.name << "\n";
-	std::cout << "entry addr: " << std::hex << entry.addr << "\n";
-	std::cout << "entry bitIndex: " << std::hex << entry.bitIndex << "\n";
+	std::cout << "entry name writevalue: " << entry.name << std::endl;
+	std::cout << "entry addr: " << std::hex << entry.addr << std::endl;
+	std::cout << "entry bitIndex: " << std::hex << entry.bitIndex << std::endl;
 
 	if (entry.type == "bit" && entry.bitIndex >= 0) {
 		SetBit(entry.addr, entry.bitIndex, value);
@@ -257,7 +257,7 @@ void WriteValue(PointerInfo& entry, uint64_t value) {
 	} else if (entry.type == "float") {
 		Write<float_t>(entry.addr, value);
 	} else {
-		std::cout << "type passed to writeValue doesnt exist\n";
+		std::cout << "type passed to writeValue doesnt exist" << std::endl;
 	}
 }
 

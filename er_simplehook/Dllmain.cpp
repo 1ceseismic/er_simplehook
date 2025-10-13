@@ -46,6 +46,7 @@ void InitHook() {
 	MH_CreateHook(lpTarget, HK_ExecuteCommandLists, (void**)&Original_ExecuteCommandLists);
 	MH_EnableHook(lpTarget);
 
+
 	// Present
 	lpTarget = (LPVOID)g_lpVTable[140];
 	MH_CreateHook(lpTarget, HK_Present, (void**)&Original_Present);
@@ -100,17 +101,27 @@ LRESULT WINAPI HK_WndProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam) {
 
 void CreateDebugConsole() {
 	if (AllocConsole()) {
-
 		FILE* p_cout;
-		freopen_s(&p_cout, "CONOUT$", "w", stdout);
-
 		FILE* p_cin;
-		freopen_s(&p_cin, "CONIN$", "r", stdin);
-
 		FILE* p_cerr;
+
+		// Re-direct the C-level file handles to the new console.
+		freopen_s(&p_cout, "CONOUT$", "w", stdout);
+		freopen_s(&p_cin, "CONIN$", "r", stdin);
 		freopen_s(&p_cerr, "CONOUT$", "w", stderr);
 
+		// Clear the error states of the C++ iostream objects and
+		// re-sync them with the new C-level file handles.
+		std::cout.clear();
+		std::cin.clear();
+		std::cerr.clear();
+
+		std::wcout.clear();
+		std::wcin.clear();
+		std::wcerr.clear();
+
 		SetConsoleTitle("er hook debug console");
+
 		system("cls");
 		std::cout << "console initialised\n";
 	}
@@ -193,7 +204,6 @@ HRESULT WINAPI HK_Present(IDXGISwapChain3* pSwapChain, UINT SyncInterval, UINT F
 				rtvHandle.ptr += rtvDescriptorSize;
 			}
 
-			CreateDebugConsole();
 			InitImGui();
 			imGuiInitialized = true;
 		}
@@ -350,6 +360,7 @@ DWORD WINAPI ThreadEntry(LPVOID lpParameter) {
 		pD3D12CommandAllocator->Release();
 		pD3D12CommandList->Release();
 		pSwapChain->Release();
+		CreateDebugConsole();
 
 		InitHook();
 	}

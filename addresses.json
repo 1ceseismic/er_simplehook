@@ -3,19 +3,37 @@
         "WorldChrMan": 64380808,
         "GameDataMan": 64347960,
         "GameMan": 64395544,
+        "CSFlipper": 72915672,
         "FieldArea": 64393688,
         "LockTgtMan": 64397832,
         "NetManImp": 64335456,
         "EventFlagMan": 64390216,
         "ChrDbgFlags": 64381344,
         "pausegame": 11502766,
-        "InfJump": 4261297
+        "loserunes": 5853230,
+        "LockCamParam": 7170497696,
+        "result1": 64515160,
+        "result2": 64393688
     },
     "pointers": {
+        "LCPData": {
+            "base": "LockCamParam",
+            "offsets": [
+                4048
+            ],
+            "type": "longlong"
+        },
         "LocalPlayer": {
             "base": "WorldChrMan",
             "offsets": [
                 124168
+            ],
+            "type": "longlong"
+        },
+        "LocalPlayerOffset": {
+            "base": "WorldChrMan",
+            "offsets": [
+                69368
             ],
             "type": "longlong"
         },
@@ -34,6 +52,39 @@
                 104
             ],
             "type": "longlong"
+        },
+        "PlayerNoDamage": {
+            "base": "PlayerStatsComponent",
+            "offsets": [
+                411
+            ],
+            "type": "bit",
+            "bit": 1
+        },
+        "ToggleDraw": {
+            "base": "LocalPlayerOffset",
+            "offsets": [
+                0,
+                453
+            ],
+            "type": "bit",
+            "bit": 3
+        },
+        "KillCharacter": {
+            "base": "LocalPlayerOffset",
+            "offsets": [
+                0,
+                453
+            ],
+            "type": "bit",
+            "bit": 7
+        },
+        "DeathCount": {
+            "base": "GameDataMan",
+            "offsets": [
+                148
+            ],
+            "type": "int"
         },
         "PlayerHP": {
             "base": "PlayerStatsComponent",
@@ -98,6 +149,15 @@
                 275
             ],
             "type": "byte"
+        },
+        "PlayAnimSpeed": {
+            "base": "LocalPlayer",
+            "offsets": [
+                400,
+                40,
+                6088
+            ],
+            "type": "float"
         },
         "PlayerAnimation": {
             "base": "LocalPlayer",

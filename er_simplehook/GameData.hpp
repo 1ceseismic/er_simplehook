@@ -24,12 +24,11 @@ struct Offsets {
 	int ptr_NBOTT_W2S = 0x3C482C8;
 	int ptr_PLAYER_DATA = 0x3A18D80;
 	int ptr_W2S_FUNCTION = 0x0753CE0;
-
-
 	int ptr_FMV_SKIP = 0x0A9970E;
 
-	int ptr_SET_FPS = 0x0DFA6C2;
-	int ptr_UNLOCK_FPS = 0x1958797;
+	int ptr_SET_FPS = 0xE82B00;
+	int ptr_UNLOCK_FPS = 0x595031;
+
 	int ptr_PAUSE_GAME = 0xAF84B4;
 	int ptr_RUNE_LOSS = 0x59502E;
 	int ptr_INFJUMP = 0x4105B1;
@@ -228,9 +227,9 @@ struct GameVariables {
 	uint32_t currentHP = 0;
 	uint32_t maxHP = 0;
 
-	bool FPS_usedbg = false;
-	float FPS_true = 60;
-	float FPS_dbg = 60;
+	bool FPS_custom = false;
+	float curFPS = 0.0f;
+	float desiredMax = 60;
 
 	Vector3 playerGPos{};
 	Vector3 playerLPos{};

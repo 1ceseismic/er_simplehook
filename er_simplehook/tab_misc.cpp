@@ -6,23 +6,23 @@
 
 using namespace Tabs;
 
-static std::vector<std::string> limitaob{};
-static uintptr_t limitsig = 0;
 static std::vector<std::string>setfpsaob{};
 static uintptr_t fpssig = 0;
 
 void Misc::Reset() {
-	std::cout << "Reset() /init misc tab \n";
-	limitaob = { "c7", "?", "ef", "3c", "00", "00", "00", "c7", "?", "f3", "01", "00", "00", "00" };
-	limitsig = mem.FindSignature(g_GameVars.m_ModuleBase, mem.getModuleSize(), limitaob);
+	std::cout << "Reset() /init misc tab" << std::endl;
 	setfpsaob = { "c7", "?", "?", "89", "88", "88", "3c", "eb", "?", "89", "?", "18", "eb", "?", "89", "?", "18", "c7" };
 	fpssig = mem.FindSignature(g_GameVars.m_ModuleBase, mem.getModuleSize(), setfpsaob);
 
-	std::vector<uint8_t> newbytes(sizeof(float));
-	patch_customFPS.Initialize(fpssig + 3, newbytes);
+	float frametime = (1000 / 85) / 1000;
+	std::vector<unsigned char> frametimeBytes(sizeof(float), 0);
+	memcpy(&frametimeBytes[0], &frametime, 4);
 
-	std::cout << "limitsig: " << limitsig << "\n";
-	std::cout << "fpssig: " << fpssig << "\n";
+	patch_customFPS.Initialize(fpssig + 3, frametimeBytes);
+
+	std::cout << "fpssig+3: " << fpssig + 3 << std::endl;
+	std::cout << "hardcoded setfps RVA: " << std::hex << g_GameVars.m_ModuleBase + g_GameVars.offsets.ptr_SET_FPS << std::endl;
+	Patch((BYTE*)g_GameVars.m_ModuleBase + g_GameVars.offsets.ptr_UNLOCK_FPS, (BYTE*)"\xC7\x45\xEF\x00\x00\x00\x00", 7);
 
 }
 
@@ -31,6 +31,11 @@ void Misc::Draw() {
 	ImGui::Separator();
 	ImGui::Spacing();
 
+	ImGui::Text("Current fps: %f", g_GameVars.curFPS);
+	ImGui::SameLine();
+	ImGui::Text("limited: %d", !g_GameVars.FPS_custom);
+	ImGui::SameLine();
+	ImGui::Text(" set Max: %f", g_GameVars.desiredMax);
 
 	if (ImGui::BeginTable("flags_grid", 3)) {
 		ImGui::TableNextColumn();
@@ -77,27 +82,10 @@ void Misc::Draw() {
 	Write(g_GamePtrs.pLockCamParamData + 0x14, camFovYCached);
 
 
-	if (ImGui::Checkbox("CUSTOM FPS ", &g_GameVars.FPS_usedbg)) {
+	if (ImGui::Checkbox("CUSTOM FPS ", &g_GameVars.FPS_custom)) {
 
+		patch_customFPS.Toggle(g_GameVars.FPS_custom);
 
-		patch_customFPS.Toggle(g_GameVars.FPS_usedbg);
-		Patch((BYTE*)limitsig, (BYTE*)"\xC7\x45\xEF\x00\x00\x00\x00", 7);
-		std::cout << ("[+] FPS LIMIT REMOVED\n");
+		std::cout << "[+] FPS LIMIT TOGGLED: " << g_GameVars.FPS_custom << std::endl;
 	}
 }
-
-
-//if (g_GameVars.b_FPS) {
-//	ImGui::SameLine();
-//	ImGui::SetNextItemWidth(50);
-//	ImGui::InputFloat("##", &g_GameVars.f_FPS, 0, 999);
-//	ImGui::SameLine();
-//	if (ImGui::Button("+"))
-//		g_GameVars.f_FPS = g_GameVars.f_FPS + 1;
-//	ImGui::SameLine();
-//	if (ImGui::Button("-"))
-//		g_GameVars.f_FPS = g_GameVars.f_FPS - 1;
-//	ImGui::SameLine();
-//	if (ImGui::Button("RESET"))
-//		g_GameVars.f_FPS = 60;
-//}
