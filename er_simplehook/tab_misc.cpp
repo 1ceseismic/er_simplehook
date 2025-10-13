@@ -14,13 +14,34 @@ void Misc::Reset() {
 	setfpsaob = { "c7", "?", "?", "89", "88", "88", "3c", "eb", "?", "89", "?", "18", "eb", "?", "89", "?", "18", "c7" };
 	fpssig = mem.FindSignature(g_GameVars.m_ModuleBase, mem.getModuleSize(), setfpsaob);
 
-	float frametime = (1000 / 85) / 1000;
-	std::vector<unsigned char> frametimeBytes(sizeof(float), 0);
-	memcpy(&frametimeBytes[0], &frametime, 4);
+	uintptr_t fpspatchaddr = fpssig + 3;
+	std::vector<unsigned char> expectedBytes = { 0x89, 0x88, 0x88, 0x3c };
 
-	patch_customFPS.Initialize(fpssig + 3, frametimeBytes);
+	std::vector<unsigned char> currentBytes(4);
 
-	std::cout << "fpssig+3: " << fpssig + 3 << std::endl;
+	for (size_t i = 0; i < expectedBytes.size(); ++i) {
+		currentBytes[i] = Read<BYTE>(fpspatchaddr + i);
+	}
+
+	if (memcmp(currentBytes.data(), expectedBytes.data(), 4) != 0) {
+		std::cerr << "ERROR: FPS patch target does not match expected bytes!" << std::endl;
+		std::cerr << "Found at " << std::hex << fpspatchaddr << ": ";
+		for (auto b : currentBytes) { printf("%02x ", b); }
+		std::cerr << "\nExpected: 89 88 88 3c" << std::endl;
+
+		g_GameVars.FPS_custom = false;
+		return;
+	}
+	std::cout << "FPS patch target verify success at: " << std::hex << fpspatchaddr << std::endl;
+
+
+	float frametime = 1.0f / 85.0f; // (1000 / 85) / 1000
+	std::vector<unsigned char> frametimeBytes(sizeof(float));
+	memcpy(&frametimeBytes[0], &frametime, sizeof(float));
+
+	patch_customFPS.Initialize(fpspatchaddr, frametimeBytes);
+
+	//std::cout << "fpssig+3: " << fpssig + 3 << std::endl;
 	std::cout << "hardcoded setfps RVA: " << std::hex << g_GameVars.m_ModuleBase + g_GameVars.offsets.ptr_SET_FPS << std::endl;
 	Patch((BYTE*)g_GameVars.m_ModuleBase + g_GameVars.offsets.ptr_UNLOCK_FPS, (BYTE*)"\xC7\x45\xEF\x00\x00\x00\x00", 7);
 
@@ -50,6 +71,7 @@ void Misc::Draw() {
 			//patch_runeLoss.Initialize(g_GameVars.m_ModuleBase + g_GameVars.offsets.ptr_RUNE_LOSS + 3, { 0x90,0x90,0x90,0x90,0x90 });
 			patch_runeLoss.Toggle(&g_GameVars.RuneLossDisabled);
 		}
+		ImGui::TableNextColumn();
 
 		if (ImGui::Checkbox("Disable AI", &g_GameVars.disableAI)) {
 			uintptr_t flag = g_GameVars.m_ModuleBase + g_GameVars.offsets.ptr_NO_UPDATE_AI;
