@@ -63,7 +63,7 @@ void GuiWindow::Initialize() {
 		g_eldenGame = std::make_unique<ER::ERGame>();
 		g_eldenGame->Init();
 		Tabs::Misc::Reset();
-
+		Tabs::Info::Reset();
 	}
 
 
@@ -73,32 +73,26 @@ void GuiWindow::Update() {
 
 	const ImGuiWindowFlags windowflags =
 		ImGuiWindowFlags_NoTitleBar |
-		ImGuiWindowFlags_NoScrollbar |
-		ImGuiWindowFlags_NoSavedSettings;
+		ImGuiWindowFlags_NoScrollbar;
 	ImGui::Begin(WINDOW_NAME, nullptr, windowflags);
 
 	ImVec2& windowPadding = ImGui::GetStyle().WindowPadding;
 	ImVec2 windowPosition = ImGui::GetWindowPos();
 
 	ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(0, 0));
-	if (ImGui::CloseButton(CLOSE_BUTTON_ID, ImVec2(windowPosition.x + WINDOW_WIDTH - FONT_SIZE, windowPosition.y)))
-		ImGui::PopStyleVar();
 	ImGui::PopStyleVar();
 
 	const std::string hotKey = std::string("Press DELETE to toggle menu");
 	ImVec2 textSize = ImGui::CalcTextSize(hotKey.c_str());
-	ImGui::SetCursorPos(ImVec2(WINDOW_WIDTH - windowPadding.x - textSize.x, WINDOW_HEIGHT - windowPadding.y - textSize.y));
 	ImGui::Text(hotKey.c_str());
 
-
-	ImGui::SetCursorPos(ImVec2(windowPadding.x, windowPadding.y));
 	ImGui::Text(windowTitle.c_str());
 
 
 	g_eldenGame->Update();
 
-	ImGui::Checkbox("show player tab", &showPlayerTab);
-	ImGui::Checkbox("show entity tab", &showEntityTab);
+	//ImGui::Checkbox("show player tab", &showPlayerTab);
+	//ImGui::Checkbox("show entity tab", &showEntityTab);
 
 	if (ImGui::BeginTabBar("##tabs", ImGuiTabBarFlags_None)) {
 
@@ -124,6 +118,13 @@ void GuiWindow::Update() {
 
 		ImGui::EndTabBar();
 	}
+
+
+	ImGui::End();
+
+
+	ImGui::Begin("Info", nullptr);
+	Tabs::Info::Draw();
 
 	ImGui::End();
 

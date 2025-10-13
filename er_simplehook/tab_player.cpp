@@ -48,30 +48,19 @@ void Player::Draw() {
 	ImGui::Separator();
 	ImGui::Spacing();
 
-	if (ImGui::CollapsingHeader("Flags")) {
-		int columns = 3;
+	int columns = 3;
 
-		if (ImGui::BeginTable("flags_grid", columns)) {
+	if (ImGui::BeginTable("flags_grid", columns)) {
 
-			for (auto& flag : getFlags()) {
-				ImGui::TableNextColumn();
-				CreateFlagCheckbox(flag.label, flag.state_variable, flag.game_pointer);
-			}
-			ImGui::EndTable();
+		for (auto& flag : getFlags()) {
+			ImGui::TableNextColumn();
+			CreateFlagCheckbox(flag.label, flag.state_variable, flag.game_pointer);
 		}
-		ImGui::Separator();
-		ImGui::Spacing();
+		ImGui::EndTable();
 	}
-
-	ImGui::Text("Deaths: %u", gv.deathCount);
-	ImGui::Text("current hp: %u", gv.currentHP);
-	ImGui::Text("max hp: %u", gv.maxHP);
-	ImGui::Text("current animation ID: %u", gv.animPlayer);
 	ImGui::Separator();
+	ImGui::Spacing();
 
-	ImGui::Text("player x %f: ", gv.playerGPos.x);
-	ImGui::Text("player y: %f", gv.playerGPos.y);
-	ImGui::Text("player z: %f", gv.playerGPos.z);
 }
 
 void Player::DrawTP() {
@@ -85,8 +74,11 @@ void Player::DrawTP() {
 		gv.saved_tps.push_back(gv.playerGPos);
 		printf("saved current pos (x: %f, y: %f, z: %f) to saved_tps \n", gv.playerGPos.x, gv.playerGPos.y, gv.playerGPos.z);
 	}
+	ImGui::Separator();
+	ImGui::Spacing();
 
-	if (ImGui::CollapsingHeader("tp to saved positions")) {
+	if (gv.saved_tps.size() > 0) {
+		ImGui::Text("tp to saved positions");
 
 		for (Vector3& pos : gv.saved_tps) {
 
@@ -95,5 +87,6 @@ void Player::DrawTP() {
 			}
 		}
 	}
+
 }
 

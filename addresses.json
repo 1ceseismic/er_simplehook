@@ -12,12 +12,12 @@
         "pausegame": 11502766,
         "loserunes": 5853230,
         "LockCamParam": 7170497696,
-        "result1": 64515160,
-        "result2": 64393688
+        "fovbase1": 64515160,
+        "fovbase2": 64393688
     },
     "pointers": {
         "fovptr1": {
-            "base": "result1",
+            "base": "fovbase1",
             "offsets": [
                 24,
                 696,
@@ -28,7 +28,7 @@
             "type": "float"
         },
         "fovptr2": {
-            "base": "result2",
+            "base": "fovbase2",
             "offsets": [
                 152,
                 96,

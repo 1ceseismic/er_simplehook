@@ -170,6 +170,12 @@
     <ClCompile Include="tab_misc.cpp">
       <Filter>Source Files\tabs</Filter>
     </ClCompile>
+    <ClCompile Include="tab_info.h">
+      <Filter>Header Files</Filter>
+    </ClCompile>
+    <ClCompile Include="tab_info.cpp">
+      <Filter>Source Files\tabs</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <None Include="..\x64\Debug\addresses.json">

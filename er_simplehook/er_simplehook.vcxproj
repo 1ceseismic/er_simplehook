@@ -187,6 +187,8 @@
     <ClCompile Include="MinHook\src\hde\hde64.c" />
     <ClCompile Include="MinHook\src\hook.c" />
     <ClCompile Include="MinHook\src\trampoline.c" />
+    <ClCompile Include="tab_info.cpp" />
+    <ClCompile Include="tab_info.h" />
     <ClCompile Include="tab_misc.cpp" />
     <ClCompile Include="tab_entity.cpp" />
     <ClCompile Include="tab_player.cpp" />

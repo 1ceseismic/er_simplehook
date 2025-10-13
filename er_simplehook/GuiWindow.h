@@ -4,11 +4,14 @@
 #include "Imgui/imgui_impl_win32.h"
 #include "ImGui/imgui_internal.h"
 #include "tab_entity.h"
+#include "tab_info.h"
 #include "tab_misc.h"
 #include "tab_player.h"
 #include <memory>
 #include <string>
 #include <Windows.h>
+
+
 
 constexpr const char* WINDOW_NAME = "er testing hook : 1ceseismic";
 constexpr const char* MODULE_NAME = nullptr;
