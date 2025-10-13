@@ -2,6 +2,7 @@
 #include "GameData.hpp"
 #include "GuiWindow.h"
 #include "mem_utils.hpp"
+#include <Psapi.h>
 
 GuiWindow::GuiWindow() {
 	this->hWnd = nullptr;
@@ -54,11 +55,18 @@ void GuiWindow::Initialize() {
 	this->hProcess = ::GetCurrentProcess();
 	this->hModule = ::GetModuleHandle(MODULE_NAME);
 	this->lpModuleAddress = (LPBYTE)this->hModule;
+	MODULEINFO moduleInfo = { 0 };
+	if (::GetModuleInformation(this->hProcess, this->hModule, &moduleInfo, sizeof(moduleInfo))) {
 
-	MemManager::Get().Attach(hModule);
-	ER::g_Menu = std::make_unique<ER::Menu>();
-	g_eldenGame = std::make_unique<ER::ERGame>();
-	g_eldenGame->Init();
+		MemManager::Get().Attach(hModule, moduleInfo.SizeOfImage);
+		ER::g_Menu = std::make_unique<ER::Menu>();
+		g_eldenGame = std::make_unique<ER::ERGame>();
+		g_eldenGame->Init();
+		Tabs::Misc::Reset();
+
+	}
+
+
 }
 
 void GuiWindow::Update() {
@@ -115,50 +123,6 @@ void GuiWindow::Update() {
 		}
 
 		ImGui::EndTabBar();
-	}
-
-	static bool bInitialized = false;
-	static bool bIsPatched = false;
-	static std::vector<BYTE> originalRuneLossBytes(5);
-	static uintptr_t runeLossPatchAddress = 0;
-	if (!bInitialized) {
-		// You've already confirmed your offset is correct.
-		uintptr_t baseAddress = g_GameVars.m_ModuleBase + g_GameVars.offsets.ptr_RUNE_LOSS;
-
-		// Check if the address and code signature look valid before proceeding.
-		// The first byte of the instruction to be patched is E8 (a CALL instruction).
-		if (baseAddress != 0) {
-			runeLossPatchAddress = baseAddress + 3;
-
-			// Read and securely store the original bytes ONE TIME.
-			for (unsigned int i = 0; i < 5; ++i) {
-				originalRuneLossBytes[i] = Read<BYTE>(runeLossPatchAddress + i);
-				std::cout << "original bytes for i=" << i << " => " << std::hex << originalRuneLossBytes[i] << "\n";
-
-			}
-
-			// Mark as successfully initialized.
-			bInitialized = true;
-		}
-	}
-	if (bInitialized) {
-		// The ImGui checkbox now only changes the desired state.
-		ImGui::Checkbox("Disable Rune Loss", &g_GameVars.RuneLossDisabled);
-
-		// If we WANT the patch but it's NOT applied yet...
-		if (g_GameVars.RuneLossDisabled && !bIsPatched) {
-			Nop((BYTE*)runeLossPatchAddress, 5);
-			bIsPatched = true;
-		}
-		// If we DON'T WANT the patch but it IS applied...
-		else if (!g_GameVars.RuneLossDisabled && bIsPatched) {
-			// Use the safely stored original bytes from initialization.
-			Patch((BYTE*)runeLossPatchAddress, originalRuneLossBytes.data(), 5);
-			bIsPatched = false;
-		}
-	} else {
-		// If initialization failed, show a disabled checkbox to the user.
-		ImGui::TextColored(ImVec4(1.0f, 0.4f, 0.4f, 1.0f), "Disable Rune Loss (Initialization Failed)");
 	}
 
 	ImGui::End();

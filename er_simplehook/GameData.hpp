@@ -150,7 +150,7 @@ struct GamePointers {
 	uintptr_t pLockCamParam = 0;
 	uintptr_t pLockCamParamData = 0;
 
-
+	uintptr_t pDeathCount = 0;
 	uintptr_t pPlayerHP = 0;
 	uintptr_t pPlayerMaxHP = 0;
 	uintptr_t pPlayerSP = 0;
@@ -224,15 +224,13 @@ struct GameVariables {
 	bool playerNoDmg = false;
 	bool disableAI = false;
 
+	uint32_t deathCount = 0;
 	uint32_t currentHP = 0;
 	uint32_t maxHP = 0;
 
-	bool b_FPS = false;
-	float f_FPS = 60;
-	int c_FPS = 60;
-
-	static MemoryPatch g_runeLossPatch;
-
+	bool FPS_usedbg = false;
+	float FPS_true = 60;
+	float FPS_dbg = 60;
 
 	Vector3 playerGPos{};
 	Vector3 playerLPos{};
@@ -243,3 +241,5 @@ struct GameVariables {
 
 inline GamePointers g_GamePtrs;
 inline GameVariables g_GameVars;
+inline MemoryPatch patch_runeLoss;
+inline MemoryPatch patch_customFPS;

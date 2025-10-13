@@ -92,7 +92,7 @@ void ParsePointerSection(const json& section, std::map<std::string, PointerInfo>
 		info.base = value.at("base").get<std::string>();
 		info.type = value.at("type").get<std::string>();
 		for (const auto& offset : value.at("offsets")) {
-			info.offsets.push_back(offset.get<intptr_t>());
+			info.offsets.push_back(offset.get<uintptr_t>());
 		}
 		info.bitIndex = value.contains("bit") ? value.at("bit").get<int>() : -1;
 		map[key] = info;
@@ -242,7 +242,7 @@ bool ReadValue(uintptr_t* ptr) {
 	return false;
 }
 
-void WriteValue(PointerInfo& entry, bool value) {
+void WriteValue(PointerInfo& entry, uint64_t value) {
 
 	std::cout << "entry name writevalue: " << entry.name << "\n";
 	std::cout << "entry addr: " << std::hex << entry.addr << "\n";
@@ -262,7 +262,7 @@ void WriteValue(PointerInfo& entry, bool value) {
 }
 
 
-uintptr_t MemManager::FindSignature(uintptr_t startAddress, size_t scanSize, const std::vector<int>& signature) {
+uintptr_t MemManager::FindSignature(uintptr_t startAddress, size_t scanSize, const std::vector<std::string>& signature) {
 	if (signature.empty()) {
 		return 0;
 	}
@@ -273,8 +273,8 @@ uintptr_t MemManager::FindSignature(uintptr_t startAddress, size_t scanSize, con
 	for (size_t i = 0; i < scanSize - sigSize; ++i) {
 		bool found = true;
 		for (size_t j = 0; j < sigSize; ++j) {
-			// -1 acts as a wildcard (like 'xx' or '??' in CE)
-			if (signature[j] != -1 && scanBytes[i + j] != signature[j]) {
+			// "?" is wildcard
+			if (signature[j] != "?" && scanBytes[i + j] != (unsigned char)std::stoul(signature[j], nullptr, 16)) {
 				found = false;
 				break;
 			}
@@ -283,5 +283,5 @@ uintptr_t MemManager::FindSignature(uintptr_t startAddress, size_t scanSize, con
 			return startAddress + i;
 		}
 	}
-	return 0; // Return 0 (nullptr) if not found
+	return 0;
 }

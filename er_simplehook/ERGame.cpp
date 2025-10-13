@@ -11,6 +11,8 @@
 
 namespace ER
 {
+	static bool resetting = false;
+	static size_t updatetimer = 0;
 	void ERGame::Init() {
 		std::cout << "initialisng ERGAME\n";
 		mem = MemManager::Get();
@@ -32,6 +34,7 @@ namespace ER
 		mem.ResolveStaticBase("NetManImp", &g_GamePtrs.pNetManImp);
 		mem.ResolveAddress("PlayerTransformComponent", &g_GamePtrs.pPlayerTransform);
 		mem.ResolveAddress("PlayerTransformComponent", &g_GamePtrs.pPlayerTransform);
+		mem.ResolveAddress("DeathCount", &g_GamePtrs.pDeathCount);
 		mem.ResolveAddress("PlayerHP", &g_GamePtrs.pPlayerHP);
 		mem.ResolveAddress("PlayerMaxHP", &g_GamePtrs.pPlayerMaxHP);
 		mem.ResolveAddress("PlayerGravity", &g_GamePtrs.pPlayerGravDisable);
@@ -40,6 +43,7 @@ namespace ER
 		mem.ResolveAddress("KillCharacter", &g_GamePtrs.pKillCharacter);
 		mem.ResolveAddress("ToggleDraw", &g_GamePtrs.pDrawPlayer);
 		mem.ResolveAddress("PlayerNoDamage", &g_GamePtrs.pPlayerNoDmg);
+
 
 		g_GamePtrs.pCharData = (pChrData*)mem.ResolveAddress("PlayerStatsComponent", nullptr);
 		g_GamePtrs.pUnlimConsumables = (uintptr_t)(base + g_GameVars.offsets.ptr_UNLIM_CONSUME);
@@ -78,44 +82,31 @@ namespace ER
 		std::cout << "pForceParry points to: " << std::hex << g_GamePtrs.pForceParry << std::endl;
 		std::cout << "ptr_RUNE_LOSS points to: " << std::hex << g_GameVars.m_ModuleBase + g_GameVars.offsets.ptr_RUNE_LOSS << std::endl;
 
-
-		//std::cout << "fov read: " << Read<float_t>(g_GamePtrs.pLockCamParamData + 0x14) << "\n";
-		//Write<float_t>(g_GamePtrs.pLockCamParamData + 0x14, 80.0f);
-		//std::cout << "fov read AFTER WRITE: " << Read<float_t>(g_GamePtrs.pLockCamParamData + 0x14) << "\n";
-		//std::vector<int> lockcamparam_sig = {
-		//	0xD0, 0x62, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
-		//	0x01, 0x00, 0xA6, 0x00, 0x00, 0x00, 0x00, 0x00,
-		//	0xD0, 0x62, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
-		//	0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
-		//	0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
-		//	0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x85, 0x07,
-		//	0x00, 0xD0, 0x0F, 0x00, 0x00, 0x00, 0x00, 0x00,
-		//	0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00
-		//};
-
-		//uintptr_t lcp = mem.AOBScan(lockcamparam_sig);
-		//std::cout << "lcp: " << lcp << "\n";
-
-	//	std::vector<int> rune_loss = {
-	//0x48, 0x8B, 0xD3, 0xE8, -1, -1, -1, -1, 0x48, 0x8B, 0x5C, 0x24,
-	//0x20, 0x32, 0xC0, 0x48, 0x83, 0xC4, 0x28, 0xC3
-	//	};
-	//	uintptr_t rlp = mem.FindSignature(base, mem.getModuleSize(), rune_loss);
-
-	//	std::cout << "lcp: " << rlp << "\n";
-
+		patch_runeLoss.Initialize(g_GameVars.m_ModuleBase + g_GameVars.offsets.ptr_RUNE_LOSS + 3, { 0x90,0x90,0x90,0x90,0x90 });
+		//UnlockFPS();
 	}
 
 	void ERGame::Update() {
+		//updatetimer += 1;
+		//if (updatetimer % 50 == 0) {
+		//}
 		//updateFPS();
+		//int anim = Read<int>(mem.ResolveAddress("PlayerAnimation", &g_GamePtrs.pAnimation));
+		//if (anim == 63000) {
+		//	RescanOnDeath();
 
+
+		//} else {
+		//	std::cout << "animation (not 63000) : " << std::dec << Read<int>(g_GamePtrs.pAnimation) << "\n";
+		//}
 		UpdateGPlayerPos();
+
+		g_GameVars.deathCount = Read<uint32_t>(g_GamePtrs.pDeathCount);
 		g_GameVars.currentHP = Read<uint32_t>(g_GamePtrs.pPlayerHP);
 		g_GameVars.maxHP = Read<uint32_t>(g_GamePtrs.pPlayerMaxHP);
 		g_GameVars.animSpeed = Read<float>(g_GamePtrs.pAnimSpeed);
-
+		g_GameVars.animPlayer = Read<int>(g_GamePtrs.pAnimation);
 		g_GameVars.isPaused = Read<bool>(g_GameVars.m_ModuleBase + g_GameVars.offsets.ptr_PAUSE_GAME);
-		//g_GameVars.RuneLossDisabled = Read<bool>(g_GameVars.m_ModuleBase + g_GameVars.offsets.ptr_RUNE_LOSS);
 		g_GameVars.infjump = Read <bool>(g_GameVars.m_ModuleBase + g_GameVars.offsets.ptr_INFJUMP);
 
 		g_GameVars.plyrGravDisable = Read<bool>(g_GamePtrs.pPlayerGravDisable);
@@ -131,6 +122,15 @@ namespace ER
 		g_GameVars.drawPlayer = Read<bool>(g_GamePtrs.pDrawPlayer);
 		g_GameVars.playerNoDmg = ReadValue(&g_GamePtrs.pPlayerNoDmg);
 
+	}
+
+
+	void ERGame::RescanOnDeath() {
+		std::cout << " RESCAN ON DEATH  \n";
+		Init();
+		std::cout << " RESCAN FINISHED \n";
+		while (Read<int>(g_GamePtrs.pAnimation) == 63000) {
+		}
 	}
 
 	void ERGame::UpdateGPlayerPos() {
@@ -175,11 +175,28 @@ namespace ER
 
 	}
 
-	void ERGame::updateFPS() {
-		if (g_GameVars.c_FPS != g_GameVars.f_FPS) {
-			return;
-		}
-		return;
+	void ERGame::UnlockFPS() {
+		std::vector<std::string> limitaob = { "c7", "?", "ef", "3c", "00", "00", "00", "c7", "?", "f3", "01", "00", "00", "00" };
+		uintptr_t sig = mem.FindSignature(g_GameVars.m_ModuleBase, mem.getModuleSize(), limitaob);
+		std::cout << "limitaob sig ptr: " << sig << "\n";
+
+
+		//initialise custom fps patcher:
+		std::vector<std::string>setfpsaob = { "c7", "?", "?", "89", "88", "88", "3c", "eb", "?", "89", "?", "18", "eb", "?", "89", "?", "18", "c7" };
+		uintptr_t fpssig = mem.FindSignature(g_GameVars.m_ModuleBase, mem.getModuleSize(), setfpsaob);
+		std::cout << "fpssig sig ptr: " << fpssig << "\n";
+
+		float custom_fps = 150;
+		float frametime = (1000 / custom_fps) / 1000;
+		std::vector<uint8_t> newbytes(sizeof(float));
+		memcpy(newbytes.data(), &frametime, sizeof(float));
+
+
+		patch_customFPS.Initialize(fpssig + 3, newbytes);
+		Patch((BYTE*)sig, (BYTE*)"\xC7\x45\xEF\x00\x00\x00\x00", 7);
+		std::cout << ("[+] FPS LIMIT REMOVED\n");
 
 	}
+
+
 }

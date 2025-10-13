@@ -63,6 +63,7 @@ void Player::Draw() {
 		ImGui::Spacing();
 	}
 
+	ImGui::Text("Deaths: %u", gv.deathCount);
 	ImGui::Text("current hp: %u", gv.currentHP);
 	ImGui::Text("max hp: %u", gv.maxHP);
 	ImGui::Text("current animation ID: %u", gv.animPlayer);

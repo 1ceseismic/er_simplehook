@@ -10,9 +10,10 @@ namespace ER
 	public:
 		void Init();
 		void Update();
+		void RescanOnDeath();
 		void UpdateGPlayerPos();
 		void TPTO(Vector3 newPos);
-		void updateFPS();
+		void UnlockFPS();
 		int tp_wait_time_ms = 1500;
 	};
 
