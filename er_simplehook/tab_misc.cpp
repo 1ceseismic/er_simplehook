@@ -72,14 +72,14 @@ void Misc::Draw() {
 
 
 	static float animSpeedCached = 1.0f;
-	animSpeedCached = Read<float>(g_GamePtrs.pAnimSpeed);
+	animSpeedCached = Read<float_t>(g_GamePtrs.pAnimSpeed);
 	ImGui::SliderFloat("speed (global anim)", &animSpeedCached, 0.1f, 30.0f);
 	Write(g_GamePtrs.pAnimSpeed, animSpeedCached);
 
-	static float camFovYCached = 48.0f;
-	camFovYCached = Read<float>(g_GamePtrs.pLockCamParamData + 0x14);
+	static float camFovYCached = g_GameVars.fov;
+	camFovYCached = Read<float_t>(g_GamePtrs.pCamFovY);
 	ImGui::SliderFloat("camfovY ", &camFovYCached, 1.0f, 200.0f);
-	Write(g_GamePtrs.pLockCamParamData + 0x14, camFovYCached);
+	Write(g_GamePtrs.pCamFovY, camFovYCached);
 
 
 	if (ImGui::Checkbox("CUSTOM FPS ", &g_GameVars.FPS_custom)) {

@@ -43,6 +43,7 @@ namespace ER
 		mem.ResolveAddress("KillCharacter", &g_GamePtrs.pKillCharacter);
 		mem.ResolveAddress("ToggleDraw", &g_GamePtrs.pDrawPlayer);
 		mem.ResolveAddress("PlayerNoDamage", &g_GamePtrs.pPlayerNoDmg);
+		mem.ResolveAddress("fovptr1", &g_GamePtrs.pCamFovY);
 
 
 		g_GamePtrs.pCharData = (pChrData*)mem.ResolveAddress("PlayerStatsComponent", nullptr);
@@ -88,14 +89,6 @@ namespace ER
 			"44", "?", "?", "?", "?", "?", "?", "?", "45"
 		};
 
-		//uintptr_t fovptr = mem.FindSignature(g_GameVars.m_ModuleBase, mem.getModuleSize(), fovaob) + 0;
-		//std::cout << "fovptr: " << fovptr << std::endl;
-
-		//std::vector<unsigned char> fovBytes(sizeof(float), 0);
-		//float newfov = 80.0f;
-		//memcpy(&fovBytes[0], &newfov, sizeof(float));
-
-		//Patch((BYTE*)fovptr, fovBytes.data(), sizeof(float));
 	}
 
 	void ERGame::Update() {
@@ -134,6 +127,7 @@ namespace ER
 		g_GameVars.animPlayer = Read<bool>(g_GamePtrs.pAnimation);
 		g_GameVars.drawPlayer = Read<bool>(g_GamePtrs.pDrawPlayer);
 		g_GameVars.playerNoDmg = ReadValue(&g_GamePtrs.pPlayerNoDmg);
+		g_GameVars.fov = Read<float_t>(g_GamePtrs.pCamFovY);
 		//g_GameVars.curFPS =
 	}
 

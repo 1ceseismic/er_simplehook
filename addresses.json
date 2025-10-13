@@ -16,6 +16,28 @@
         "result2": 64393688
     },
     "pointers": {
+        "fovptr1": {
+            "base": "result1",
+            "offsets": [
+                24,
+                696,
+                416,
+                480,
+                4068
+            ],
+            "type": "float"
+        },
+        "fovptr2": {
+            "base": "result2",
+            "offsets": [
+                152,
+                96,
+                1152,
+                16,
+                20
+            ],
+            "type": "float"
+        },
         "LCPData": {
             "base": "LockCamParam",
             "offsets": [

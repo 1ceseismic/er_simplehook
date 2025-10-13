@@ -180,7 +180,7 @@ struct GamePointers {
 	uintptr_t pAnimation = 0;
 	uintptr_t pKillCharacter = 0;
 	uintptr_t pPlayerNoDmg = 0;
-
+	uintptr_t pCamFovY = 0;
 
 	uintptr_t playerPTR{};
 	pObject* pEntityObjectBase{};
@@ -227,6 +227,7 @@ struct GameVariables {
 	uint32_t currentHP = 0;
 	uint32_t maxHP = 0;
 
+	float fov = 48.0f;
 	bool FPS_custom = false;
 	float curFPS = 0.0f;
 	float desiredMax = 60;
