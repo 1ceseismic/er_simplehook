@@ -1,9 +1,6 @@
 #pragma once
-#include "ERGame.hpp"
 #include "GuiWindow.h"
-#include "mem_utils.hpp"
 #include "utils.hpp"
-#include <memory>
 
 namespace Tabs
 {

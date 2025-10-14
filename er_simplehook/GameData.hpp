@@ -230,7 +230,7 @@ struct GameVariables {
 	float fov = 48.0f;
 	bool FPS_custom = false;
 	float curFPS = 0.0f;
-	float desiredMax = 60;
+	float desiredMaxFPS = 85.0f;
 
 	Vector3 playerGPos{};
 	Vector3 playerLPos{};

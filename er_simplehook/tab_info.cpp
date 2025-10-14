@@ -1,5 +1,8 @@
+#include "ERGame.hpp"
+#include "GameData.hpp"
+#include "mem_utils.hpp"
 #include "tab_info.h"
-
+#include <memory>
 
 using namespace Tabs;
 
@@ -13,6 +16,7 @@ void Info::Reset() {
 void Info::Draw() {
 
 	ImGui::Text("FOV: %.2f", g_GameVars.fov);
+	ImGui::Text("FPS max: %.1f", g_GameVars.desiredMaxFPS);
 	ImGui::Separator();
 	ImGui::Spacing();
 

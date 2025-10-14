@@ -38,13 +38,12 @@ inline T Read(uintptr_t address) {
 	}
 }
 
-//void ReadBytes(uintptr_t address, BYTE* buffer, unsigned int size) {
-//	for (unsigned int i = 0; i < size; ++i) {
-//		// Read one byte at a time from memory and place it in our buffer
-//		// The address is incremented by 'i' for each byte.
-//		buffer[i] = Read<BYTE>(address + i);
-//	}
-//}
+
+inline void ReadBytes(uintptr_t fromAddr, BYTE* ToBuffer, size_t size) {
+	for (unsigned int i = 0; i < size; ++i) {
+		ToBuffer[i] = Read<BYTE>(fromAddr + i);
+	}
+}
 
 
 template <typename T>
@@ -56,7 +55,6 @@ inline void Write(uintptr_t address, T value) {
 
 	}
 }
-
 
 
 class MemManager {
@@ -106,6 +104,8 @@ private:
 
 }; //MemManager
 
+
+
 struct MemoryPatch {
 private:
 	uintptr_t m_address = 0;
@@ -114,15 +114,16 @@ private:
 	bool m_bIsPatched = false;
 
 public:
+	bool isEnabled() { return m_bIsPatched; }
+
 	/// <summary>
 	/// Prepares the patch by reading the original bytes from memory.
 	/// </summary>
 	/// <param name="address">The memory address to be patched.</param>
 	/// <param name="patchBytes">The new bytes to write for the patch</param>
-	/// <returns>True if initialization was successful.</returns>
+	/// <returns>True if initialization was successful</returns>
 	bool Initialize(uintptr_t address, const std::vector<BYTE>& patchBytes) {
 		if (!address || m_bIsPatched) return false; //dont re-init while still patched
-		std::cout << "patch initialised with address: " << address << std::endl;
 		m_address = address;
 		m_patchedBytes = patchBytes;
 		m_originalBytes.resize(patchBytes.size());
@@ -130,6 +131,12 @@ public:
 		for (size_t i = 0; i < m_originalBytes.size(); ++i) {
 			m_originalBytes[i] = Read<BYTE>(m_address + i);
 		}
+		if (m_originalBytes == patchBytes) {
+			std::cout << "patch initialised, BUT patchbytes and originalbytes already match - likely already initialised" << std::endl;
+		} else {
+			std::cout << "patch initialised with address: " << address << std::endl;
+		}
+
 		return true;
 	}
 
@@ -138,8 +145,8 @@ public:
 	/// </summary>
 	/// <param name="enable">True to enable the patch, false to disable.</param>
 	void Toggle(bool enable) {
+		if (!m_address) return;
 
-		if (!m_address) { std::cout << "m_address: " << m_address << " is null\n"; return; }
 		std::cout << "patch toggled to: " << enable << std::endl;
 		if (enable && !m_bIsPatched) {
 			Patch((BYTE*)m_address, m_patchedBytes.data(), (unsigned int)m_patchedBytes.size());
@@ -149,4 +156,46 @@ public:
 			m_bIsPatched = false;
 		}
 	}
+
+	template<typename T>
+	void UpdatePatchBytes(T val) {
+		if (m_address == 0) {
+			std::cerr << "patch address is null; can't update\n";
+			return;
+		}
+		if (sizeof(T) > m_patchedBytes.size()) {
+			std::cerr << "patch update error: value size " << sizeof(T)
+				<< " bytes is larger than the patch buffer " << m_patchedBytes.size() << " bytes" << std::endl;
+			return;
+		}
+
+		Toggle(false);
+		memcpy(m_patchedBytes.data(), &val, m_patchedBytes.size());
+		Toggle(true);
+		std::cout << "patch val updated to: " << val << std::endl;
+	}
+
+
+	/// Gets the value that this patch is configured to write.
+	template<typename T>
+	T GetPatchedValue() {
+		if (m_patchedBytes.empty() || sizeof(T) > m_patchedBytes.size()) {
+			std::cerr << "Error: Cannot get patched value, patch is not initialized or size mismatch." << std::endl;
+			return T{};
+		}
+		T value;
+		memcpy(&value, m_patchedBytes.data(), sizeof(T));
+		return value;
+	}
+
+	/// Reads the current value directly from game memory at the patch address
+	template<typename T>
+	T GetCurrentValue() {
+		if (m_address == 0) {
+			std::cerr << "Error: Cannot get current value, patch address is null." << std::endl;
+			return T{};
+		}
+		return Read<T>(m_address);
+	}
+
 };

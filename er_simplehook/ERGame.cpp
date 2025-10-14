@@ -81,14 +81,9 @@ namespace ER
 
 		std::cout << "pOnePunchMan points to: " << std::hex << g_GamePtrs.pOnePunchMan << std::endl;
 		std::cout << "pForceParry points to: " << std::hex << g_GamePtrs.pForceParry << std::endl;
-		std::cout << "ptr_RUNE_LOSS points to: " << std::hex << g_GameVars.m_ModuleBase + g_GameVars.offsets.ptr_RUNE_LOSS << std::endl;
+		std::cout << "ptr_RUNE_LOSS points to: " << std::hex << g_GameVars.m_ModuleBase + g_GameVars.offsets.ptr_RUNE_LOSS + 3 << std::endl;
 
 		patch_runeLoss.Initialize(g_GameVars.m_ModuleBase + g_GameVars.offsets.ptr_RUNE_LOSS + 3, { 0x90,0x90,0x90,0x90,0x90 });
-		std::vector<std::string> fovaob =
-		{ "80", "BB", "?", "?", "?", "?", "00", "44", "?", "?", "E0", "F3",
-			"44", "?", "?", "?", "?", "?", "?", "?", "45"
-		};
-
 	}
 
 	void ERGame::Update() {
@@ -104,6 +99,10 @@ namespace ER
 		//} else {
 		//	std::cout << "animation (not 63000) : " << std::dec << Read<int>(g_GamePtrs.pAnimation) << "\n";
 		//}
+
+		/*if (g_GameVars.FPS_custom && g_GameVars.desiredMax != g_GameVars.setFPS) {
+			UpdateFPS();
+		}*/
 		UpdateGPlayerPos();
 
 		g_GameVars.deathCount = Read<uint32_t>(g_GamePtrs.pDeathCount);
@@ -113,7 +112,6 @@ namespace ER
 		g_GameVars.animPlayer = Read<int>(g_GamePtrs.pAnimation);
 		g_GameVars.isPaused = Read<bool>(g_GameVars.m_ModuleBase + g_GameVars.offsets.ptr_PAUSE_GAME);
 		g_GameVars.infjump = Read <bool>(g_GameVars.m_ModuleBase + g_GameVars.offsets.ptr_INFJUMP);
-
 
 		g_GameVars.plyrGravDisable = Read<bool>(g_GamePtrs.pPlayerGravDisable);
 		g_GameVars.unlimConsumables = Read<bool>(g_GamePtrs.pUnlimConsumables);
@@ -125,10 +123,11 @@ namespace ER
 		g_GameVars.Invisibility = Read<bool>(g_GamePtrs.pInvis);
 		g_GameVars.ForceParry = Read<bool>(g_GamePtrs.pForceParry);
 		g_GameVars.animPlayer = Read<bool>(g_GamePtrs.pAnimation);
-		g_GameVars.drawPlayer = Read<bool>(g_GamePtrs.pDrawPlayer);
+
+		g_GameVars.drawPlayer = ReadValue(&g_GamePtrs.pDrawPlayer);
 		g_GameVars.playerNoDmg = ReadValue(&g_GamePtrs.pPlayerNoDmg);
 		g_GameVars.fov = Read<float_t>(g_GamePtrs.pCamFovY);
-		//g_GameVars.curFPS =
+
 	}
 
 
@@ -181,6 +180,5 @@ namespace ER
 		std::cout << "re-enabling grav" << std::endl;
 
 	}
-
 
 }
