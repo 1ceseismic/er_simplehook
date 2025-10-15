@@ -83,7 +83,9 @@ namespace ER
 		std::cout << "pForceParry points to: " << std::hex << g_GamePtrs.pForceParry << std::endl;
 		std::cout << "ptr_RUNE_LOSS points to: " << std::hex << g_GameVars.m_ModuleBase + g_GameVars.offsets.ptr_RUNE_LOSS + 3 << std::endl;
 
-		patch_runeLoss.Initialize(g_GameVars.m_ModuleBase + g_GameVars.offsets.ptr_RUNE_LOSS + 3, { 0x90,0x90,0x90,0x90,0x90 });
+		if (!patch_runeLoss.Initialize(g_GameVars.m_ModuleBase + g_GameVars.offsets.ptr_RUNE_LOSS + 3, { 0x90,0x90,0x90,0x90,0x90 })) {
+			std::cout << "ERROR: rune loss patch FAILED" << std::endl;
+		}
 	}
 
 	void ERGame::Update() {
@@ -165,9 +167,13 @@ namespace ER
 
 		printf("Calculated newpos= %f, %f, %f \n", new_x, new_y, new_z);
 
-
-		std::cout << "disabling grav & writing coords during safe tp..." << std::endl;
-		Write(g_GamePtrs.pPlayerGravDisable, 1);
+		bool grav_alr_disabled = g_GameVars.plyrGravDisable;
+		if (!grav_alr_disabled) {
+			Write(g_GamePtrs.pPlayerGravDisable, 1);
+			std::cout << "disabling grav & writing coords during safe tp..." << std::endl;
+		} else {
+			std::cout << "grav *alread disabled*, just writing coords for tp..." << std::endl;
+		}
 		timer(50);
 
 		Write(g_GamePtrs.pXLocal, new_x);
@@ -175,9 +181,11 @@ namespace ER
 		Write(g_GamePtrs.pZLocal, new_z);
 
 		timer(tp_wait_time_ms);
-		Write(g_GamePtrs.pPlayerGravDisable, 0);
+		if (!grav_alr_disabled) {
+			Write(g_GamePtrs.pPlayerGravDisable, 0);
+			std::cout << "re-enabling grav" << std::endl;
+		} //only toggle off grav if didnt have it on before (allows tp to mid-air)
 
-		std::cout << "re-enabling grav" << std::endl;
 
 	}
 
