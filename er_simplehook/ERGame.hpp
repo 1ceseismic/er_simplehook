@@ -13,6 +13,7 @@ namespace ER
 		void RescanOnDeath();
 		void UpdateGPlayerPos();
 		void TPTO(Vector3 newPos);
+		void ESP(float dist);
 		int tp_wait_time_ms = 1500;
 	};
 

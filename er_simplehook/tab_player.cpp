@@ -8,6 +8,9 @@ using namespace Tabs;
 Offsets& ofs = g_GameVars.offsets;
 GamePointers& ptrs = g_GamePtrs;
 GameVariables& gv = g_GameVars;
+uintptr_t infjumpaddr = g_GameVars.m_ModuleBase + g_GameVars.offsets.ptr_INFJUMP + 9;
+static bool binfjumpEnable = false;
+static BYTE originalByte = Read<BYTE>(infjumpaddr);
 
 struct FlagInfo {
 	const char* label;
@@ -56,8 +59,28 @@ void Player::Draw() {
 			ImGui::TableNextColumn();
 			CreateFlagCheckbox(flag.label, flag.state_variable, flag.game_pointer);
 		}
+
 		ImGui::EndTable();
 	}
+
+	//if (ImGui::Checkbox("Infinite jumps player", &binfjumpEnable)) {
+	//	if (binfjumpEnable) {
+	//		std::cout << "binfjumpEnable on, writing 92, original byte: " << std::hex << originalByte << "\n";
+
+	//		Write<BYTE>(infjumpaddr, 0x5C); //enable, 92 means player is not in air, so allow jump again
+	//		std::cout << "AFTER WRITE: " << Read<BYTE>(infjumpaddr) << "\n";
+	//	} else {
+	//		std::cout << "binfjumpEnable off, writing 0\n";
+
+	//		Write<BYTE>(infjumpaddr, 0x00);
+	//	}
+	//}
+
+	if (ImGui::Checkbox("Infinite Jump (player)", &binfjumpEnable)) {
+		patch_infiniteJump.Toggle(binfjumpEnable);
+	}
+
+
 	ImGui::Separator();
 	ImGui::Spacing();
 

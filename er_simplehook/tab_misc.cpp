@@ -71,6 +71,7 @@ void Misc::Draw() {
 			WriteValue(*flaginfo, true);
 		}
 
+
 		ImGui::EndTable();
 	}
 

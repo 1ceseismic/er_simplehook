@@ -12,6 +12,10 @@ struct Vector3 {
 	}
 };
 
+struct Vector2 {
+	float x, y;
+};
+
 struct PlayerStats {
 	char pad_0000[0x138];
 	int currentHP;
@@ -216,7 +220,7 @@ struct GameVariables {
 	bool ForceParry = false;
 	bool isPaused = false;
 	bool RuneLossDisabled = false;
-	bool infjump = false;
+	bool infjumpEnable = false;
 	bool drawPlayer = true;
 	float animSpeed = 1.0f;
 	int animPlayer = 0;
@@ -235,7 +239,7 @@ struct GameVariables {
 	Vector3 playerGPos{};
 	Vector3 playerLPos{};
 
-
+	float Matrix[16];
 	std::vector<Vector3> saved_tps{};
 };
 
@@ -243,3 +247,4 @@ inline GamePointers g_GamePtrs;
 inline GameVariables g_GameVars;
 inline MemoryPatch patch_runeLoss;
 inline MemoryPatch patch_customFPS;
+inline MemoryPatch patch_infiniteJump;

@@ -1,5 +1,6 @@
 #include "ERGame.hpp"
 #include "GameData.hpp"
+#include "GuiWindow.h"
 #include "json.hpp"
 #include "logger.h"
 #include "mem_utils.hpp"
@@ -83,8 +84,14 @@ namespace ER
 		std::cout << "pForceParry points to: " << std::hex << g_GamePtrs.pForceParry << std::endl;
 		std::cout << "ptr_RUNE_LOSS points to: " << std::hex << g_GameVars.m_ModuleBase + g_GameVars.offsets.ptr_RUNE_LOSS + 3 << std::endl;
 
+		std::cout << "inf jump poitns to: " << std::hex << g_GameVars.m_ModuleBase + g_GameVars.offsets.ptr_INFJUMP << std::endl;
+
 		if (!patch_runeLoss.Initialize(g_GameVars.m_ModuleBase + g_GameVars.offsets.ptr_RUNE_LOSS + 3, { 0x90,0x90,0x90,0x90,0x90 })) {
 			std::cout << "ERROR: rune loss patch FAILED" << std::endl;
+		}
+
+		if (!patch_infiniteJump.Initialize(g_GameVars.m_ModuleBase + g_GameVars.offsets.ptr_INFJUMP + 9, { 0x5C })) {
+			std::cout << "ERROR: patch_infiniteJump FAILED" << std::endl;
 		}
 	}
 
@@ -113,7 +120,6 @@ namespace ER
 		g_GameVars.animSpeed = Read<float>(g_GamePtrs.pAnimSpeed);
 		g_GameVars.animPlayer = Read<int>(g_GamePtrs.pAnimation);
 		g_GameVars.isPaused = Read<bool>(g_GameVars.m_ModuleBase + g_GameVars.offsets.ptr_PAUSE_GAME);
-		g_GameVars.infjump = Read <bool>(g_GameVars.m_ModuleBase + g_GameVars.offsets.ptr_INFJUMP);
 
 		g_GameVars.plyrGravDisable = Read<bool>(g_GamePtrs.pPlayerGravDisable);
 		g_GameVars.unlimConsumables = Read<bool>(g_GamePtrs.pUnlimConsumables);
@@ -186,7 +192,16 @@ namespace ER
 			std::cout << "re-enabling grav" << std::endl;
 		} //only toggle off grav if didnt have it on before (allows tp to mid-air)
 
+	}
 
+	void ERGame::ESP(float dist) {
+
+		Vector2 size = { ImGui::GetMainViewport()->Size.x, ImGui::GetMainViewport()->Size.y };
+		Vector2 pos = { (size.x / 2), (size.y / 2) };
+		ImVec2 drawPos = { pos.x, 0 };
+		uintptr_t ViewMatrix = mem.pToAddr(g_GameVars.m_ModuleBase + g_GameVars.offsets.ptr_NBOTT_W2S, { 0x60, 0x60, 0x420 });
+
+		memcpy(g_GameVars.Matrix, (BYTE*)ViewMatrix, sizeof(g_GameVars.Matrix));
 	}
 
 }
