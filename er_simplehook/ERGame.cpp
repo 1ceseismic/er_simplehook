@@ -148,6 +148,15 @@ namespace ER
 	}
 
 	void ERGame::UpdateGPlayerPos() {
+
+		mem.ResolveAddress("xGlobal", &g_GamePtrs.pXGlobal);
+		mem.ResolveAddress("yGlobal", &g_GamePtrs.pYGlobal);
+		mem.ResolveAddress("zGlobal", &g_GamePtrs.pZGlobal);
+
+		mem.ResolveAddress("xPlayer", &g_GamePtrs.pXLocal);
+		mem.ResolveAddress("yPlayer", &g_GamePtrs.pYLocal);
+		mem.ResolveAddress("zPlayer", &g_GamePtrs.pZLocal);
+
 		float x = Read<float_t>(g_GamePtrs.pXGlobal);
 		float y = Read<float_t>(g_GamePtrs.pYGlobal);
 		float z = Read<float_t>(g_GamePtrs.pZGlobal);
@@ -159,7 +168,6 @@ namespace ER
 		g_GameVars.playerGPos = { x,y,z };
 		g_GameVars.playerLPos = { xl,yl,zl };
 	}
-
 
 
 	void ERGame::TPTO(Vector3 newPos) {

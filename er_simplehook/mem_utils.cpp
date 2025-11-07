@@ -67,7 +67,7 @@ uintptr_t MemManager::ResolveAddress(const std::string& name, uintptr_t* asPtr) 
 
 	if (asPtr != nullptr) {
 		*asPtr = current_address;
-		std::cout << "INSERTING key for '" << name << "': " << asPtr << std::endl;
+		//std::cout << "INSERTING key for '" << name << "': " << asPtr << std::endl;
 		m_ptrToInfo[asPtr] = &info;
 	}
 
